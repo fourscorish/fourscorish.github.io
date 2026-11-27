@@ -142,6 +142,9 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #mirror .m-rev{text-decoration:underline wavy var(--e-rev);text-underline-offset:.5em;}
 #mirror .m-pend{background:var(--e-pend);}
 #mirror .m-act{outline:2px solid var(--e-acc);outline-offset:1px;}
+#mirror .m-hov{background:var(--e-pend);}
+#mirror .m-flash{animation:aeflash 1.3s ease-out;}
+@keyframes aeflash{0%,30%{background:rgba(154,106,54,.55);}100%{background:transparent;}}
 .side{position:relative;}
 /* fixed beside the text; placeSide() sets top/left/width from the .side grid column and the toolbar height */
 .sidein{position:fixed;top:96px;bottom:12px;width:380px;display:flex;flex-direction:column;gap:0;}
@@ -167,6 +170,20 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #noteList{list-style:none;margin:0;padding:0;}
 .ni{background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;padding:8px 10px;margin-bottom:8px;}
 .ni.act{border-color:var(--e-acc);}
+.ni{cursor:pointer;}
+.ni.here{border-color:var(--e-acc);box-shadow:0 0 0 2px var(--e-acc);}
+.ni:focus-visible{outline:2px solid var(--e-acc);outline-offset:2px;}
+/* phone/narrow: notes on the tapped word, in a panel at the bottom (the list is far below the text there) */
+#herePanel{display:none;}
+@media (max-width:900px){#herePanel{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:6;max-height:45vh;overflow:auto;margin:0;box-shadow:0 2px 12px rgba(0,0,0,.18);}}
+#herePanel .hp-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--e-mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+#herePanel .hp-x{font:inherit;font-size:18px;line-height:1;border:0;background:none;color:var(--e-mut);cursor:pointer;padding:2px 6px;}
+.hp-it{border-top:1px solid var(--e-line);padding:6px 0;}
+.hp-it:first-of-type{border-top:0;}
+.hp-q{font-family:"AE Frank Ruhl","Frank Ruehl CLM","Times New Roman",serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hp-b{color:var(--e-mut);font-size:12.5px;line-height:1.35;white-space:pre-wrap;max-height:2.7em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+.hp-it button{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--e-line);border-radius:5px;background:none;color:var(--e-ink);cursor:pointer;margin-top:4px;}
+#backNotes{position:fixed;bottom:12px;inset-inline-end:12px;z-index:6;font:inherit;padding:8px 14px;border-radius:20px;border:1px solid var(--e-acc);background:var(--e-acc);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;}
 .ni.st-review{border-color:var(--e-rev);}
 .ni.st-detached{border-style:dashed;border-color:var(--e-rev);}
 .nh{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--e-mut);margin-bottom:3px;}
@@ -250,6 +267,8 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
     <div id="listWrap"><h3>Notes <span id="nCount"></span></h3>
     <ol id="noteList"></ol></div>
   </div></aside>
+  <div id="herePanel" class="card" hidden aria-live="polite"></div>
+  <button id="backNotes" type="button" hidden>Back to notes</button>
 </section>
 
 <section id="pRead" hidden>
@@ -689,7 +708,7 @@ var $ = function(id){ return document.getElementById(id); };
 var LIB_KEY = 'annotated-edition.library.v1';
 var FORMAT = 'annotated-edition', VERSION = 1;
 var src = $('src'), mirror = $('mirror');
-var lib = null, W = null, prevText = '', undo = [], pending = null, comp = null, activeId = null;
+var lib = null, W = null, prevText = '', undo = [], pending = null, comp = null, activeId = null, hereIds = [], hoverId = null;
 var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, saveT = 0, burst = false, burstT = 0;
 
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -1044,6 +1063,7 @@ function renderMirror(){
     if (cov.some(function(n){ return n.status === 'review'; })) cls.push('m-rev');
     if (pending && pending.s <= x && pending.e >= y) cls.push('m-pend');
     if (activeId && cov.some(function(n){ return n.id === activeId; })) cls.push('m-act');
+    if (hoverId && cov.some(function(n){ return n.id === hoverId; })) cls.push('m-hov');
     if (!cls.length){ mirror.appendChild(document.createTextNode(txt)); continue; }
     var sp = document.createElement('span'); sp.className = cls.join(' '); sp.textContent = txt; mirror.appendChild(sp);
   }
@@ -1058,7 +1078,15 @@ function renderList(){
   if (!list.length){ var e = document.createElement('li'); e.className = 'empty'; e.textContent = 'No notes yet. Select words in the text and choose “Define term” or “Interpret passage”.'; ol.appendChild(e); return; }
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   list.forEach(function(n){
-    var li = document.createElement('li'); li.className = 'ni st-' + n.status + (n.id === activeId ? ' act' : ''); li.dataset.id = n.id;
+    var li = document.createElement('li'); li.className = 'ni st-' + n.status + (n.id === activeId ? ' act' : '') + (hereIds.indexOf(n.id) >= 0 ? ' here' : ''); li.dataset.id = n.id;
+    if (n.status !== 'detached'){
+      li.tabIndex = 0; li.title = 'Click to show it in the text. Double-click to edit.';
+      li.addEventListener('click', function(e){ if (!e.target.closest('button')) goTo(n); });
+      li.addEventListener('dblclick', function(e){ if (!e.target.closest('button')) openComposer(n.kind, {s:n.s, e:n.e}, n); });
+      li.addEventListener('keydown', function(e){ if (e.target === li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); goTo(n); } });
+      li.addEventListener('mouseenter', function(){ if (hoverId !== n.id){ hoverId = n.id; renderMirror(); } });
+      li.addEventListener('mouseleave', function(){ if (hoverId === n.id){ hoverId = null; renderMirror(); } });
+    }
     var h = document.createElement('div'); h.className = 'nh';
     var k = document.createElement('span'); k.className = 'kind'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; h.appendChild(k);
     if (n.status !== 'ok'){ var s = document.createElement('span'); s.className = 'stat'; s.textContent = n.status === 'review' ? '· wording changed – review' : '· target deleted – reattach or delete'; h.appendChild(s); }
@@ -1069,7 +1097,6 @@ function renderList(){
     var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; b.textContent = n.body; li.appendChild(b);
     var a = document.createElement('div'); a.className = 'na';
     function btn(label, fn){ var x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('mousedown', function(e){ e.preventDefault(); }); x.addEventListener('click', fn); a.appendChild(x); }
-    if (n.status !== 'detached') btn('Show in text', function(){ showNote(n); });
     btn('Edit', function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
     if (n.status === 'review') btn('Accept new wording', function(){ pushUndo(); n.status = 'ok'; refreshContext(n); changed(); });
     if (n.status !== 'ok') btn('Reattach to selection', function(){
@@ -1080,10 +1107,65 @@ function renderList(){
     li.appendChild(a); ol.appendChild(li);
   });
 }
-function showNote(n){
-  activeId = n.id; renderMirror(); renderList();
-  src.focus({preventScroll:true}); src.setSelectionRange(n.s, n.e);
-  var m = mirror.querySelector('.m-act'); if (m) m.scrollIntoView({block:'center', behavior:'smooth'});
+function narrow(){ return window.matchMedia('(max-width:900px)').matches; }
+
+/* note card -> its words: scroll there, frame + flash them. Nothing is selected, so typing can't
+   overwrite them. On a phone the caret isn't moved (that would pop up the keyboard). */
+var flashT = 0;
+function goTo(n){
+  activeId = n.id; hoverId = null; renderMirror(); renderList();
+  var spans = mirror.querySelectorAll('.m-act');
+  if (spans.length){
+    spans[0].scrollIntoView({block:'center', behavior:'smooth'});
+    clearTimeout(flashT);
+    spans.forEach(function(x){ x.classList.add('m-flash'); });
+    flashT = setTimeout(function(){ mirror.querySelectorAll('.m-flash').forEach(function(x){ x.classList.remove('m-flash'); }); }, 1400);
+  }
+  if (narrow()){ $('backNotes').hidden = false; $('backNotes').dataset.id = n.id; }
+  else { src.focus({preventScroll:true}); src.setSelectionRange(n.s, n.s); }
+}
+
+/* clicked word -> every note that covers it. Notes starting on the word come first, then the
+   shortest. Desktop: frame their cards and scroll the list to the first. Phone: bottom panel. */
+function notesAt(p){
+  var t = W.source, a = p, b = p;
+  while (a > 0 && !/\s/.test(t[a-1])) a--;
+  while (b < t.length && !/\s/.test(t[b])) b++;
+  if (a === b) return [];
+  return liveNotes().filter(function(n){ return n.s < b && n.e > a; })
+    .sort(function(x, y){ return ((y.s >= a) - (x.s >= a)) || (x.e - x.s) - (y.e - y.s) || x.s - y.s; })
+    .map(function(n){ return n.id; });
+}
+function setHere(list){
+  hereIds = list; activeId = null; renderMirror(); renderList(); renderHere();
+  if (!list.length || narrow()) return;
+  var li = $('noteList').querySelector('li[data-id="' + list[0] + '"]'), lw = $('listWrap');
+  if (!li) return;
+  var r = li.getBoundingClientRect(), w = lw.getBoundingClientRect();
+  var d = r.top - w.top - 40;   // long jumps are instant: a slow glide through many cards only distracts
+  if (r.top < w.top || r.bottom > w.bottom) lw.scrollTo({top: lw.scrollTop + d, behavior: Math.abs(d) > 2 * w.height ? 'auto' : 'smooth'});
+}
+function renderHere(){
+  var P = $('herePanel'); P.textContent = '';
+  var list = hereIds.map(function(id){ return W.notes.filter(function(n){ return n.id === id && n.status !== 'detached'; })[0]; }).filter(Boolean);
+  if (!list.length || comp){ P.hidden = true; return; }
+  var dir = W.lang === 'he' ? 'rtl' : 'ltr';
+  var h = document.createElement('div'); h.className = 'hp-h';
+  h.appendChild(document.createTextNode(list.length === 1 ? 'Note on this word' : list.length + ' notes on this word'));
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'hp-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+  x.addEventListener('click', function(){ hereIds = []; renderList(); renderHere(); });
+  h.appendChild(x); P.appendChild(h);
+  list.forEach(function(n){
+    var it = document.createElement('div'); it.className = 'hp-it';
+    var k = document.createElement('div'); k.className = 'kind hp-k'; k.style.fontSize = '11px'; k.style.color = 'var(--e-mut)'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; it.appendChild(k);
+    var q = document.createElement('div'); q.className = 'hp-q'; q.dir = dir; q.textContent = W.source.slice(n.s, n.e).replace(/\s+/g, ' '); it.appendChild(q);
+    var b = document.createElement('div'); b.className = 'hp-b'; b.dir = dir; b.textContent = n.body; it.appendChild(b);
+    var e = document.createElement('button'); e.type = 'button'; e.textContent = 'Edit';
+    e.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+    e.addEventListener('click', function(){ hereIds = []; openComposer(n.kind, {s:n.s, e:n.e}, n); });
+    it.appendChild(e); P.appendChild(it);
+  });
+  P.hidden = false;
 }
 
 /* ---------- selection + composer ---------- */
@@ -1113,6 +1195,7 @@ function setKind(k){
 function openComposer(kind, range, note){
   savedPos = {scroll:window.scrollY, s:src.selectionStart, e:src.selectionEnd};
   comp = {kind:kind, s:range.s, e:range.e, note:note || null};
+  $('herePanel').hidden = true; $('backNotes').hidden = true;
   pending = note && note.status === 'detached' ? null : {s:range.s, e:range.e};
   activeId = note ? note.id : null;
   $('composer').hidden = false;
@@ -1174,16 +1257,28 @@ function loadIntoUI(){
 function switchTo(id){
   if (comp) closeComposer(true);
   var next = lib.works[id];
-  persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; $('bUndo').disabled = true; activeId = null;
+  persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; $('bUndo').disabled = true; activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
   loadIntoUI(); persist(); showTab('pEdit');
 }
 
 /* ---------- events ---------- */
 src.addEventListener('beforeinput', function(){ if (!burst){ pushUndo(true); burst = true; } clearTimeout(burstT); burstT = setTimeout(function(){ burst = false; }, 1200); });
 src.addEventListener('input', function(){
+  if (hereIds.length){ hereIds = []; $('herePanel').hidden = true; }
   var nt = src.value; ensureBlockIds(W); remapBlockIds(prevText, nt, applyEdit(prevText, nt, src.selectionEnd)); prevText = nt; W.source = nt; autoGrow(); changed();
 });
 ['select','keyup','mouseup','focus'].forEach(function(ev){ src.addEventListener(ev, onSel); });
+src.addEventListener('click', function(e){
+  if (comp) return;
+  setHere(src.selectionStart === src.selectionEnd ? notesAt(src.selectionStart) : []);
+  // phone: keep the tapped word above the bottom panel
+  var P = $('herePanel');
+  if (!P.hidden && narrow()){ var top = P.getBoundingClientRect().top; if (e.clientY > top - 30) window.scrollBy({top: e.clientY - top + 60, behavior:'smooth'}); }
+});
+$('backNotes').addEventListener('click', function(){
+  var b = $('backNotes'), li = $('noteList').querySelector('li[data-id="' + b.dataset.id + '"]');
+  b.hidden = true; if (li){ li.scrollIntoView({block:'center', behavior:'smooth'}); li.focus({preventScroll:true}); }
+});
 document.addEventListener('selectionchange', function(){ if (document.activeElement === src) onSel(); });
 ['bTerm','bPass'].forEach(function(id){ $(id).addEventListener('mousedown', function(e){ e.preventDefault(); }); });
 $('bTerm').addEventListener('click', function(){ var r = getSel(); if (r) openComposer('term', r); });
