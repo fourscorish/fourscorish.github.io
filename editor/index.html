@@ -115,6 +115,7 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .brand{font-weight:600;margin-inline-end:8px;}
 .bar select,.bar button,.ebtn{font:inherit;padding:5px 10px;border:1px solid var(--e-line);border-radius:6px;background:var(--e-panel);color:var(--e-ink);cursor:pointer;}
 .ebtn:disabled,.bar button:disabled{opacity:.45;cursor:default;}
+.bar a#bHelp{font:inherit;padding:5px 10px;border:1px solid var(--e-line);border-radius:6px;background:var(--e-panel);color:var(--e-ink);text-decoration:none;}
 .ebtn.pri{background:var(--e-acc);border-color:var(--e-acc);color:#fff;}
 #status{margin-inline-start:auto;color:var(--e-mut);font-size:12.5px;}
 #status .warn{color:var(--e-rev);font-weight:600;}
@@ -237,6 +238,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <span class="brand">Annotated Edition Editor</span>
   <button id="bFull" type="button" hidden title="Use the whole screen when the editor sits in a small box on another site's page">Full screen</button>
   <select id="workSel" aria-label="Open work"></select>
+  <a id="bHelp" href="https://fourscorish.github.io/docs/" target="_blank" rel="noopener" title="User guides, opened in a new tab (needs internet)">Help</a>
   <button id="bData" type="button" title="Works saved in this browser: see the space used, delete one, or delete all">Manage works…</button>
   <button id="bNew" type="button">New work</button>
   <button id="bOpen" type="button">Open file…</button>

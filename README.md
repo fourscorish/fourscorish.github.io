@@ -10,6 +10,7 @@ nothing to this site or anywhere else.
 | What | File | URL |
 |---|---|---|
 | Editor | `editor/index.html` | https://fourscorish.github.io/editor/ |
+| User guides | `docs/*.html` | https://fourscorish.github.io/docs/ |
 | A piece | `works/<slug>.html` | https://fourscorish.github.io/works/<slug>.html |
 | Root | `index.html` | sends visitors to gorenyekev.com |
 
@@ -34,3 +35,7 @@ If a Wix page still exists at the old path, the page wins and the redirect does 
 ## Editor updates
 `editor/index.html` is a copy of `annotated-edition-editor.html` from the private repo
 `fourscorish/annotated-edition-editor`. It is re-copied whenever that file changes on `main`.
+
+## User guides
+`docs/` is generated from `docs/*.md` in `fourscorish/annotated-edition-editor` by `node tools/build-docs.js <this checkout>`.
+Don't edit the HTML here; edit the markdown there and rebuild. The editor's **Help** link opens `docs/`.
