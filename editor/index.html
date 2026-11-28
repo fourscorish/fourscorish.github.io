@@ -803,7 +803,7 @@ function persist(){
       [{label:'Manage works…', fn:manageWorks}, {label:'OK', pri:true}]);
   }
 }
-function libSize(){ try { return (localStorage.getItem(LIB_KEY) || '').length; } catch(e){ return JSON.stringify(lib).length; } }
+function libSize(){ try { return (localStorage.getItem(LIB_KEY) || '').length + (localStorage.getItem(LIB_KEY + '.removed') || '').length; } catch(e){ return JSON.stringify(lib).length; } }
 function schedule(){ clearTimeout(saveT); saveT = setTimeout(persist, 350); }
 function blankWork(){
   return {id:uid('w'), title:'', author:'', preface:'', lang:'he', form:'verse', openView:'annotated', source:'', notes:[], trash:[],
@@ -1039,7 +1039,7 @@ function saveAs(kind, text, done){
   nameDialog(base, ext, function(name){ download(name + ext, text, type); if (kind === 'work') W.fileName = name; done(name + ext); });
 }
 function workText(){ W.notes.forEach(refreshContext); return JSON.stringify(toFile(W), null, 2); }
-function markSaved(name){ W.dirtyFile = false; W.fileSavedAt = now(); W.savedName = name; persist(); }
+function markSaved(name){ W.dirtyFile = false; W.fileSavedAt = now(); W.savedName = name; persist(); renderWorkSel(); }
 
 /* ---------- dialog ---------- */
 function dialog(title, bodyNodes, actions){
@@ -1053,7 +1053,7 @@ function dialog(title, bodyNodes, actions){
 }
 
 /* ---------- undo ---------- */
-function snap(){ return JSON.stringify({source:W.source, blockIds:W.blockIds, notes:W.notes, trash:trashOf(W), title:W.title, author:W.author, preface:W.preface, lang:W.lang, form:W.form, openView:W.openView}); }
+function snap(w){ w = w || W; return JSON.stringify({source:w.source, blockIds:w.blockIds, notes:w.notes, trash:trashOf(w), title:w.title, author:w.author, preface:w.preface, lang:w.lang, form:w.form, openView:w.openView}); }
 function pushUndo(fromTyping){ if (!fromTyping){ burst = false; clearTimeout(burstT); } undo.push(snap()); if (undo.length > 200) undo.shift(); $('bUndo').disabled = false; }
 function doUndo(){
   if (!undo.length) return;
@@ -1086,8 +1086,9 @@ function renderStatus(){
 function renderWorkSel(){
   var sel = $('workSel'); sel.textContent = '';
   Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }).forEach(function(w){
-    var o = document.createElement('option'); o.value = w.id; o.textContent = w.title || 'Untitled'; if (w.id === W.id) o.selected = true; sel.appendChild(o);
+    var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile ? '● ' : '') + (w.title || 'Untitled'); if (w.id === W.id) o.selected = true; sel.appendChild(o);
   });
+  sel.title = '● = changes not saved to a file. Save them with Save.';
 }
 
 /* ---------- mirror (highlights behind the textarea) ---------- */
@@ -1539,15 +1540,41 @@ $('bSave').addEventListener('click', function(){
   } else saveAs('work', text, markSaved);
 });
 $('bSaveAs').addEventListener('click', function(){ saveAs('work', workText(), markSaved); });
-function openText(text, handle){
+/* One copy per work. A file is the same work as a browser copy with its ID, with its ID among the
+   IDs of copies merged into it, or (files from copies made by older versions) with its title. It
+   replaces that copy; if the browser copy has newer changes never saved to a file, the author chooses. */
+function findCopy(w){
+  if (lib.works[w.id]) return lib.works[w.id];
+  var all = workList(), k = titleKey(w.title), i;
+  for (i = 0; i < all.length; i++) if ((all[i].aliases || []).indexOf(w.id) >= 0) return all[i];
+  if (!k) return null;
+  for (i = 0; i < all.length; i++) if (titleKey(all[i].title) === k) return all[i];   /* newest first */
+  return null;
+}
+function openText(text, handle, fname){
   try {
     var w = fromFile(JSON.parse(text));
-    var ex = lib.works[w.id];
-    if (ex && ex.dirtyFile && ex.modified > (w.modified || '')){ w.id = uid('w'); w.title = (w.title || 'Untitled') + ' (from file)'; }
-    if (handle){ w.fileName = stripExt(handle.name); w.savedName = handle.name; handles[w.id] = handle; lastDir = handle; }
-    lib.works[w.id] = w; switchTo(w.id);
-    var bad = w.notes.filter(function(n){ return n.status !== 'ok'; }).length;
-    if (bad) dialog('Some notes need attention', [bad + ' note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.'], [{label:'OK', pri:true}]);
+    w.title = baseTitle(w.title);
+    var ex = findCopy(w);
+    if (ex){ w.aliases = (ex.aliases || []).slice(); if (ex.id !== w.id){ if (w.aliases.indexOf(w.id) < 0) w.aliases.push(w.id); w.id = ex.id; } }
+    var take = function(old){
+      if (handle){ w.fileName = stripExt(handle.name); w.savedName = handle.name; handles[w.id] = handle; lastDir = handle; }
+      else if (fname){ w.fileName = stripExt(fname); w.savedName = fname; }
+      lib.works[w.id] = w; switchTo(w.id);
+      if (old){ undo.push(snap(old)); $('bUndo').disabled = false; }
+      var bad = w.notes.filter(function(n){ return n.status !== 'ok'; }).length;
+      if (bad) dialog('Some notes need attention', [bad + ' note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.'], [{label:'OK', pri:true}]);
+    };
+    if (ex && ex.dirtyFile && (ex.modified || '') > (w.modified || '')){
+      dialog('“' + (ex.title || 'Untitled') + '” has newer changes in this browser', [
+        'This browser holds changes to this work that are newer than the file and were never saved to a file.',
+        'Browser version: last changed ' + when(ex.modified) + '. File: last changed ' + when(w.modified) + '.',
+        'Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.'
+      ], [{label:'Use the file', fn:function(){ take(ex); }},
+          {label:'Keep the browser version', pri:true, fn:function(){ if (W.id !== ex.id) switchTo(ex.id); }}]);
+      return;
+    }
+    take(null);
   } catch(err){ dialog('Could not open file', [String(err.message || err)], [{label:'OK', pri:true}]); }
 }
 $('bOpen').addEventListener('click', function(){
@@ -1568,7 +1595,7 @@ $('bOpen').addEventListener('click', function(){
 $('fileIn').addEventListener('change', function(){
   var f = $('fileIn').files[0]; if (!f) return;
   var rd = new FileReader();
-  rd.onload = function(){ openText(rd.result, null); var w = lib.works[lib.current]; w.fileName = stripExt(f.name); };
+  rd.onload = function(){ openText(rd.result, null, f.name); };
   rd.readAsText(f, 'utf-8');
 });
 function doExport(){
@@ -1622,7 +1649,12 @@ function manageWorks(){
     'These works are kept only in this browser, on this computer, for this address. The editor file itself holds none of them: sending or uploading annotated-edition-editor.html shares only the built-in sample. Exported pages hold only their own work.',
     ul,
     'Using ' + fmtKB(libSize()) + ' of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes; deleted notes stay in each work\'s Recently deleted list.'
-  ], [
+  ], [].concat(dupGroups(true).length ? [{label:'Merge duplicate copies…', fn:function(){ mergeDialog(dupGroups(true)); }}] : [],
+    readBackup().length ? [{label:'Restore ' + readBackup().length + ' removed cop' + (readBackup().length > 1 ? 'ies' : 'y'), fn:restoreRemoved},
+      {label:'Forget removed copies…', fn:function(){
+        confirmDelete('Forget the removed copies?', ['The backup of ' + readBackup().length + ' cop' + (readBackup().length > 1 ? 'ies' : 'y') + ' removed by a merge is deleted for good, to free space.'],
+          'Forget them', function(){ try { localStorage.removeItem(BAK_KEY); } catch(e){} manageWorks(); });
+      }}] : [], [
     {label:'Delete all…', fn:function(){
       confirmDelete('Delete all ' + works.length + ' works from this browser?',
         [unsaved ? unsaved + ' of them ' + (unsaved > 1 ? 'have' : 'has') + ' changes never saved to a file and will be lost for good.' : 'All of them have been saved to files; the files are not touched.',
@@ -1630,9 +1662,115 @@ function manageWorks(){
         'Delete all for good', function(){ removeWorks(Object.keys(lib.works)); });
     }},
     {label:'Close', pri:true}
-  ]);
+  ]));
 }
 $('bData').addEventListener('click', manageWorks);
+
+/* ---------- duplicate copies ----------
+   Older versions opened a file as a second copy, "… (from file)", when the browser copy had newer
+   unsaved changes. Copies with the same title (suffixes ignored) can be merged into the one the
+   author picks (newest by default). The others go to a backup in this browser (BAK_KEY), so they can
+   be brought back: Undo right after, or Restore in Manage works. The kept copy remembers their IDs,
+   so a file saved from one of them still opens into it. */
+var BAK_KEY = LIB_KEY + '.removed';
+function baseTitle(t){ return String(t || '').replace(/(\s*\(from file\))+\s*$/, ''); }
+function titleKey(t){ return baseTitle(t).normalize('NFC').replace(/\s+/g, ' ').trim(); }
+function when(iso){ if (!iso) return 'unknown'; var d = new Date(iso); return isNaN(d) ? 'unknown' : d.toLocaleString([], {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+function readBackup(){ try { var b = JSON.parse(localStorage.getItem(BAK_KEY) || '[]'); return Array.isArray(b) ? b : []; } catch(e){ return []; } }
+function groupSig(g){ return g.map(function(w){ return w.id; }).sort().join(' '); }
+function dupGroups(all){
+  var by = {}, out = [], apart = lib.keepApart || [];
+  workList().forEach(function(w){ var k = titleKey(w.title); if (k) (by[k] = by[k] || []).push(w); });
+  Object.keys(by).forEach(function(k){ if (by[k].length > 1 && (all || apart.indexOf(groupSig(by[k])) < 0)) out.push(by[k]); });
+  return out;
+}
+function mergeDialog(groups){
+  if (W) persist();
+  var box = document.createElement('div');
+  groups.forEach(function(g, gi){
+    var fs = document.createElement('fieldset'), lg = document.createElement('legend');
+    fs.style.cssText = 'border:1px solid var(--e-line);margin:0 0 10px;padding:6px 10px;';
+    lg.textContent = baseTitle(g[0].title); lg.dir = 'auto'; fs.appendChild(lg);
+    function row(value, title, meta, checked){
+      var l = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span');
+      l.style.cssText = 'display:flex;gap:8px;align-items:baseline;padding:3px 0;';
+      r.type = 'radio'; r.name = 'g' + gi; r.value = value; r.checked = checked;
+      var t1 = document.createElement('div'); t1.dir = 'auto'; t1.style.fontWeight = '600'; t1.textContent = title; t.appendChild(t1);
+      if (meta){ var t2 = document.createElement('div'); t2.dir = 'ltr'; t2.style.cssText = 'color:var(--e-mut);font-size:13px;'; t2.textContent = meta; t.appendChild(t2); }
+      l.append(r, t); fs.appendChild(l);
+    }
+    g.forEach(function(w, i){
+      row(w.id, w.title || 'Untitled', (i === 0 ? 'Newest · ' : '') + 'last changed ' + when(w.modified) + ' · ' + w.notes.length + ' note' + (w.notes.length === 1 ? '' : 's') + ' · ' +
+        (w.source || '').length + ' characters · ' + (w.dirtyFile ? 'not saved to a file' : 'saved to a file'), i === 0);
+    });
+    row('', 'Keep all of them: they are different works', '', false);
+    box.appendChild(fs);
+  });
+  dialog('Duplicate copies of the same work', [
+    'Earlier versions of the editor sometimes opened a file as an extra copy, “… (from file)”. These works look like copies of each other. Choose the copy to keep for each; the newest is chosen for you.',
+    box,
+    'The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.'
+  ], [{label:'Not now'}, {label:'Keep the chosen copies', pri:true, fn:function(){
+    var plan = [], apart = [];
+    groups.forEach(function(g, gi){
+      var c = box.querySelector('input[name="g' + gi + '"]:checked'), keep = c ? c.value : g[0].id;
+      if (!keep) apart.push(groupSig(g));
+      else plan.push({keep:keep, drop:g.filter(function(w){ return w.id !== keep; }).map(function(w){ return w.id; })});
+    });
+    doMerge(plan, apart);
+  }}]);
+}
+function writeLib(s){ localStorage.setItem(LIB_KEY, JSON.stringify(s)); lib = s; }
+function reopenCurrent(prefer){
+  var id = lib.works[W && W.id] ? W.id : prefer;
+  if (!lib.works[id]) id = workList()[0].id;
+  W = null; switchTo(id);
+}
+function doMerge(plan, apart){
+  if (comp) closeComposer(true);
+  var s = readStored() || {works:{}, current:null}, before = JSON.stringify(s), removed = [], kept = null;
+  s.keepApart = (s.keepApart || []).concat(apart);
+  plan.forEach(function(p){
+    var k = s.works[p.keep]; if (!k) return;
+    var al = (k.aliases || []).slice();
+    p.drop.forEach(function(id){
+      var d = s.works[id]; if (!d) return;
+      removed.push(d); al = al.concat(id, d.aliases || []);
+      delete s.works[id]; delete handles[id];
+    });
+    k.aliases = al.filter(function(x, i){ return x !== k.id && al.indexOf(x) === i; });
+    k.title = baseTitle(k.title);
+    if (!kept) kept = k.id;
+  });
+  try {
+    /* backup first: if it can't be written, nothing is removed */
+    if (removed.length) localStorage.setItem(BAK_KEY, JSON.stringify(removed.concat(readBackup())));
+    writeLib(s);
+  } catch(e){
+    dialog('Could not merge', ['There is not enough room in this browser to keep a backup of the removed copies, so nothing was removed. Save the works to files, delete ones you no longer need in Manage works, then try again.'], [{label:'OK', pri:true}]);
+    return;
+  }
+  reopenCurrent(kept);
+  if (!removed.length) return;
+  dialog('Merged', [removed.length + ' cop' + (removed.length > 1 ? 'ies were' : 'y was') + ' removed from the work menu and kept in a backup in this browser. Manage works can restore them later.'],
+    [{label:'Undo', fn:function(){
+      var ids = removed.map(function(w){ return w.id; });
+      try {
+        writeLib(JSON.parse(before));
+        localStorage.setItem(BAK_KEY, JSON.stringify(readBackup().filter(function(w){ return ids.indexOf(w.id) < 0; })));
+        if (!readBackup().length) localStorage.removeItem(BAK_KEY);
+      } catch(e){}
+      reopenCurrent(kept);
+    }}, {label:'OK', pri:true}]);
+}
+function restoreRemoved(){
+  var b = readBackup(), s = readStored() || {works:{}, current:null}, back = [];
+  b.forEach(function(w){ if (!s.works[w.id]){ s.works[w.id] = w; back.push(w.id); } });
+  Object.keys(s.works).forEach(function(k){ var w = s.works[k]; if (w.aliases) w.aliases = w.aliases.filter(function(x){ return back.indexOf(x) < 0; }); });
+  s.keepApart = [];
+  try { writeLib(s); localStorage.removeItem(BAK_KEY); } catch(e){ dialog('Could not restore', ['There is not enough room in this browser. Free space in Manage works and try again.'], [{label:'OK', pri:true}]); return; }
+  reopenCurrent();
+}
 
 /* Another tab changed the library: take its version. If it changed the work open here more
    recently, show that; if it deleted it, move to another work. */
@@ -1714,6 +1852,7 @@ if (!lib.current || !lib.works[lib.current]){
 }
 W = lib.works[lib.current];
 loadIntoUI(); persist(); placeSide();
+if (dupGroups().length) mergeDialog(dupGroups());
 window.__AE_EDITOR = {get work(){ return W; }, toFile:function(){ return toFile(W); }, fromFile:fromFile, toPublished:function(){ return toPublished(W); }, buildHTML:buildHTML, lib:function(){ return lib; }};
 })();
 </script>
