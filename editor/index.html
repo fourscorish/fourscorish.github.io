@@ -32,6 +32,9 @@ body{margin:0;font-family:var(--serif);}
 .ae-toggle button:focus-visible,.ae-pmb:focus-visible,.ae-card button:focus-visible,.ae-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .ae-preface{max-width:34rem;font-size:1.02rem;line-height:1.75;margin:0 0 2.4rem;color:var(--ink);opacity:.85;}
 .ae-preface p{margin:0 0 .7em;}
+.ae-a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere;}
+.ae-a:hover{text-decoration-thickness:2px;}
+.ae-a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .ae-body{position:relative;display:grid;grid-template-columns:minmax(0,36rem);}
 @media (min-width:60rem){.ae-body{grid-template-columns:minmax(0,35rem) minmax(0,19rem);column-gap:3.5rem;}}
 .ae-src{font-size:1.3rem;line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
@@ -88,6 +91,8 @@ html.ae-clean .ae-pm,html.ae-clean .ae-com{display:none;}
 .ae-print .pn .np,.ae-print .pn .np+.nt{margin-top:3mm;}
 .ae-print .pn .pq{color:#444;margin-bottom:.8mm;}
 .ae-print .pn b{font-weight:700;}
+.ae-print .ae-a{color:inherit;text-decoration:none;}
+.ae-print .ae-url{font-size:.88em;color:#444;overflow-wrap:anywhere;}
 @media print{
   @page{size:A4;margin:18mm 16mm 18mm;}
   html,body{background:#fff !important;color:#000;}
@@ -127,6 +132,12 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .more-above{box-shadow:inset 0 14px 12px -12px rgba(0,0,0,.4);}
 .more-above.more-below{box-shadow:inset 0 -14px 12px -12px rgba(0,0,0,.4),inset 0 14px 12px -12px rgba(0,0,0,.4);}
 .pfhint{grid-column:1/-1;margin-top:-4px;color:var(--e-acc);font-size:12px;}
+.lk{text-decoration:underline;text-underline-offset:.15em;}
+.lnrow{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px;}
+.ebtn.sm{padding:2px 9px;font-size:12.5px;}
+#dB .lnf{display:flex;flex-direction:column;gap:3px;margin:0 0 10px;color:var(--e-mut);font-size:12px;}
+#dB .lnf input{font:inherit;font-size:14px;color:var(--e-ink);background:var(--e-panel);border:1px solid var(--e-line);border-radius:6px;padding:6px 8px;min-width:min(26rem,70vw);}
+#lnErr{color:var(--e-rev);font-size:12.5px;margin:0 0 6px;}
 #cInterpMore{margin:4px 0 0;}
 .srcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;position:sticky;top:var(--barH,50px);z-index:3;background:var(--e-bg);padding:6px 0;}
 .srcbar .lbl{font-weight:600;}
@@ -253,6 +264,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <label>Reader opens with<select id="mOpen"><option value="annotated">Notes visible</option><option value="clean">Clean text</option></select></label>
       <label class="wide">Preface (optional)<textarea id="mPreface" rows="2" aria-describedby="mPrefaceMore"></textarea></label>
       <div class="pfhint" id="mPrefaceMore" hidden>The preface is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
+      <div class="lnrow"><button class="ebtn sm" id="pfLink" type="button">Link…</button><span class="hint lnhint"></span></div>
     </div>
     <div class="srcbar">
       <span class="lbl">Text</span>
@@ -272,7 +284,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <input id="cGloss" aria-label="Short definition" placeholder="Short definition">
       <textarea id="cInterp" aria-label="Interpretation" placeholder="Interpretation" aria-describedby="cInterpMore"></textarea>
       <div class="pfhint" id="cInterpMore" hidden>The interpretation is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
-      <div class="row"><button class="ebtn pri" id="cSave" type="button">Save note</button><button class="ebtn" id="cCancel" type="button">Cancel</button><span class="hint">Ctrl/⌘+Enter saves · Esc cancels</span></div>
+      <div class="row"><button class="ebtn pri" id="cSave" type="button">Save note</button><button class="ebtn" id="cCancel" type="button">Cancel</button><button class="ebtn" id="cLink" type="button">Link…</button><span class="hint">Ctrl/⌘+Enter saves · Esc cancels</span></div>
     </div>
     <div id="listWrap"><h3>Notes <span id="nCount"></span></h3>
     <ol id="noteList"></ol>
@@ -323,13 +335,47 @@ function el(tag, attrs, kids){
   if (kids) kids.forEach(function(c){ if (c == null) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
   return e;
 }
-function bodyNodes(text){
+/* Links in the preface and in notes (never in the source text): [words](address) and typed addresses.
+   Only http(s), mailto and www. addresses link; anything else stays plain text. One level of (...) is allowed
+   inside an address (Wikipedia). A typed address drops trailing punctuation and an unmatched ")". */
+var LINK_RE = /\[([^\[\]\n]+)\]\(((?:https?:\/\/|mailto:|www\.)(?:[^\s()]|\([^\s()]*\))+)\)|(?:https?:\/\/|www\.)[^\s<>"«»“”]+/gi;
+function findLinks(text){
+  var out = [], m; text = String(text || ''); LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(text))){
+    if (m[1] != null){ out.push({s:m.index, e:m.index + m[0].length, text:m[1], url:m[2], bare:false}); continue; }
+    var u = m[0];
+    for (;;){
+      var c = u.slice(-1);
+      if (/[.,;:!?'"\u2019\u05F3\u05F4\]]/.test(c)) u = u.slice(0, -1);
+      else if (c === ')' && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) u = u.slice(0, -1);
+      else break;
+    }
+    LINK_RE.lastIndex = m.index + Math.max(u.length, 1);
+    if (/^(https?:\/\/|www\.)[^\s]*[^\s.\/:]/i.test(u) && u.length > 8) out.push({s:m.index, e:m.index + u.length, text:u, url:u, bare:true});
+  }
+  return out;
+}
+function hrefOf(url){ return /^www\./i.test(url) ? 'https://' + url : url; }
+function inlineNodes(line, print){
+  var out = [], at = 0;
+  findLinks(line).forEach(function(k){
+    if (k.s > at) out.push(line.slice(at, k.s));
+    var href = hrefOf(k.url), a = el('a', {class:'ae-a', href:href, target:'_blank', rel:'noopener noreferrer', dir:k.bare ? 'ltr' : null, text:k.text});
+    out.push(a);
+    if (print && !k.bare) out.push(' (', el('span', {class:'ae-url', dir:'ltr', text:href.replace(/^mailto:/i, '')}), ')');
+    at = k.e;
+  });
+  if (at < line.length || !out.length) out.push(line.slice(at));
+  return out;
+}
+function bodyNodes(text, print){
   return String(text || '').split(/\n[ \t]*\n/).map(function(par){
     var p = el('p');
-    par.split('\n').forEach(function(line, i){ if (i) p.appendChild(el('br')); p.appendChild(document.createTextNode(line)); });
+    par.split('\n').forEach(function(line, i){ if (i) p.appendChild(el('br')); inlineNodes(line, print).forEach(function(n){ p.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); }); });
     return p;
   });
 }
+AE.findLinks = findLinks; AE.hrefOf = hrefOf;
 function uniqSort(a){ a.sort(function(x,y){return x-y;}); return a.filter(function(v,i){ return i === 0 || v !== a[i-1]; }); }
 function words(q){ return String(q).replace(/\s+/g,' ').trim().split(' '); }
 function shortQ(q, L){ var w = words(q); return L.q1 + (w.length <= 5 ? w.join(' ') : w.slice(0,3).join(' ') + ' … ' + w.slice(-2).join(' ')) + L.q2; }
@@ -632,7 +678,7 @@ function renderPrint(d, P, mode){
   var pass = P.notes.filter(function(n){ return n.kind === 'passage'; });
   if (d.title) root.appendChild(el('h1', {text:d.title}));
   if (d.author) root.appendChild(el('p', {class:'au', text:d.author}));
-  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pf'}, bodyNodes(d.preface)));
+  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pf'}, bodyNodes(d.preface, true)));
   d.blocks.forEach(function(b, bi){
     var sec = el('section', {class:'pg'});
     if (bi > 0 && b.gap > 1) sec.style.marginTop = ((b.gap - 1) * 6) + 'mm';
@@ -664,7 +710,7 @@ function renderPrint(d, P, mode){
         return at(a) - at(c) || (a.kind === c.kind ? 0 : a.kind === 'term' ? -1 : 1) || c.e - a.e;
       }).forEach(function(n){
         if (n.kind === 'term'){
-          var nodes = bodyNodes(n.body), p = el('p', {class:'nt'}, [el('b', {text:n.quote.replace(/\s+/g,' ')})]);
+          var nodes = bodyNodes(n.body, true), p = el('p', {class:'nt'}, [el('b', {text:n.quote.replace(/\s+/g,' ')})]);
           if (marks[n.id]) p.appendChild(el('sup', {class:'rm', text:marks[n.id]}));
           p.appendChild(document.createTextNode(' '));
           while (nodes[0] && nodes[0].firstChild) p.appendChild(nodes[0].firstChild);
@@ -676,7 +722,7 @@ function renderPrint(d, P, mode){
           : shortQ(n.quote, L);
         var div = el('div', {class:'np'}, [el('p', {class:'pq', text:intro})]);
         div.dataset.at = at(n);
-        bodyNodes(n.body).forEach(function(x){ div.appendChild(x); });
+        bodyNodes(n.body, true).forEach(function(x){ div.appendChild(x); });
         pn.appendChild(div);
       });
       sec.appendChild(pn);
@@ -1121,7 +1167,7 @@ function renderList(){
     var q = document.createElement('div'); q.className = 'nq'; q.dir = dir;
     q.textContent = n.status === 'review' ? 'now: ' + W.source.slice(n.s, n.e) + '\nwas: ' + n.quote : n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e);
     li.appendChild(q);
-    var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; b.textContent = n.body; li.appendChild(b);
+    var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; showBody(b, n.body); li.appendChild(b);
     var a = document.createElement('div'); a.className = 'na';
     function btn(label, fn){ var x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('mousedown', function(e){ e.preventDefault(); }); x.addEventListener('click', fn); a.appendChild(x); }
     btn('Edit', function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
@@ -1190,7 +1236,7 @@ function renderTrash(){
     h.appendChild(document.createTextNode('· deleted ' + when + (n.status === 'detached' ? ' · its words are gone – reattach after restoring' : '')));
     li.appendChild(h);
     var q = document.createElement('div'); q.className = 'nq'; q.dir = dir; q.textContent = n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e); li.appendChild(q);
-    var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; b.textContent = n.body; li.appendChild(b);
+    var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; showBody(b, n.body); li.appendChild(b);
     var a = document.createElement('div'), x = document.createElement('button'); a.className = 'na';
     x.type = 'button'; x.textContent = 'Restore'; x.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
     x.addEventListener('click', function(){ restoreNote(n.id); }); a.appendChild(x); li.appendChild(a);
@@ -1249,7 +1295,7 @@ function renderHere(){
     var it = document.createElement('div'); it.className = 'hp-it';
     var k = document.createElement('div'); k.className = 'kind hp-k'; k.style.fontSize = '11px'; k.style.color = 'var(--e-mut)'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; it.appendChild(k);
     var q = document.createElement('div'); q.className = 'hp-q'; q.dir = dir; q.textContent = W.source.slice(n.s, n.e).replace(/\s+/g, ' '); it.appendChild(q);
-    var b = document.createElement('div'); b.className = 'hp-b'; b.dir = dir; b.textContent = n.body; it.appendChild(b);
+    var b = document.createElement('div'); b.className = 'hp-b'; b.dir = dir; showBody(b, n.body); it.appendChild(b);
     var e = document.createElement('button'); e.type = 'button'; e.textContent = 'Edit';
     e.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
     e.addEventListener('click', function(){ hereIds = []; openComposer(n.kind, {s:n.s, e:n.e}, n); });
@@ -1384,6 +1430,79 @@ $('composer').addEventListener('keydown', function(e){
 [['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; changed(); }); });
 [['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
+
+/* ---------- links in the preface and in notes ----------
+   Stored as [words](address) in the text itself; typed addresses link by themselves (AE.findLinks, shared with the
+   reader). Ctrl+K on Windows/Linux, Cmd+K on Mac (either works anywhere), or the Link… buttons. The poem text never links. */
+var LINK_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
+document.querySelectorAll('.lnhint').forEach(function(h){ h.textContent = 'To link words: select them, then Link… or ' + LINK_KEY + '. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.'; });
+$('pfLink').title = $('cLink').title = 'Add, change or remove a link (' + LINK_KEY + ')';
+/* note lists show linked words underlined (address on hover) instead of the raw [words](address) */
+function showBody(box, text){
+  box.textContent = ''; var at = 0;
+  AE.findLinks(text).forEach(function(k){
+    if (k.s > at) box.appendChild(document.createTextNode(text.slice(at, k.s)));
+    var u = document.createElement('span'); u.className = 'lk'; u.textContent = k.text; u.title = AE.hrefOf(k.url); if (k.bare) u.dir = 'ltr';
+    box.appendChild(u); at = k.e;
+  });
+  box.appendChild(document.createTextNode(text.slice(at)));
+}
+function linkField(){ var a = document.activeElement; return a && /^(mPreface|cGloss|cInterp)$/.test(a.id) ? a : null; }
+function normUrl(u){
+  u = String(u || '').trim();
+  if (/^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(u)) u = 'mailto:' + u;
+  else if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+  if (!/^(https?:\/\/[^\s\/?#]+\.[^\s\/?#]+([\/?#]\S*)?|mailto:[^\s@]+@[^\s@]+)$/i.test(u)) return null;
+  if (!/^(?:[^\s()]|\([^\s()]*\))+$/.test(u)) u = u.replace(/\(/g, '%28').replace(/\)/g, '%29');
+  return u;
+}
+function putText(f, s, e, str){
+  f.focus(); f.setSelectionRange(s, e);
+  var ok = false; try { ok = document.execCommand('insertText', false, str); } catch (x) {}
+  if (!ok || f.value.slice(s, s + str.length) !== str){ f.setRangeText(str, s, e, 'end'); f.dispatchEvent(new Event('input', {bubbles:true})); }
+  f.setSelectionRange(s + str.length, s + str.length);
+}
+function openLink(f){
+  if (!f || $('dlg').open) return;
+  var v = f.value, a = f.selectionStart, b = f.selectionEnd;
+  var hit = AE.findLinks(v).filter(function(k){ return a === b ? a >= k.s && a <= k.e : a < k.e && b > k.s; })[0];
+  var s = a, e = b;
+  if (hit){ s = hit.s; e = hit.e; }
+  else { while (s < e && /\s/.test(v[s])) s++; while (e > s && /\s/.test(v[e - 1])) e--; }
+  var words = hit ? (hit.bare ? '' : hit.text) : v.slice(s, e).replace(/\s*\n\s*/g, ' ');
+  var d = $('dlg'), B = $('dB'), A = $('dA'); $('dT').textContent = hit ? 'Edit link' : 'Add link'; B.textContent = ''; A.textContent = '';
+  var dir = W.lang === 'he' ? 'rtl' : 'ltr';
+  var tIn = Object.assign(document.createElement('input'), {id:'lnText', value:words, dir:dir});
+  var uIn = Object.assign(document.createElement('input'), {id:'lnUrl', value:hit ? hit.url : '', dir:'ltr', placeholder:'https://…', type:'text', spellcheck:false});
+  var err = Object.assign(document.createElement('p'), {id:'lnErr'}); err.hidden = true;
+  [['Words shown', tIn], ['Address', uIn]].forEach(function(x){ var l = document.createElement('label'); l.className = 'lnf'; l.append(x[0], x[1]); B.appendChild(l); });
+  B.appendChild(err);
+  var done = false;
+  function fin(str){ done = true; d.close(); putText(f, s, e, str); }
+  function save(){
+    var u = normUrl(uIn.value);
+    if (!u){ err.textContent = uIn.value.trim() ? 'That is not a web address. Use one like https://example.org or an email address.' : 'Type or paste the address.'; err.hidden = false; uIn.focus(); return; }
+    var w = tIn.value.replace(/\s+/g, ' ').trim().replace(/\[/g, '(').replace(/\]/g, ')');
+    if (!w || w === u) fin(/^https?:/i.test(u) ? u : '[' + u.replace(/^mailto:/i, '') + '](' + u + ')');
+    else fin('[' + w + '](' + u + ')');
+  }
+  function btn(label, fn, pri){ var x = document.createElement('button'); x.type = 'button'; x.className = 'ebtn' + (pri ? ' pri' : ''); x.textContent = label; x.addEventListener('click', fn); A.appendChild(x); }
+  btn('Save link', save, true);
+  if (hit && !hit.bare) btn('Remove link', function(){ fin(hit.text); });
+  btn('Cancel', function(){ d.close(); });
+  [tIn, uIn].forEach(function(x){ x.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); save(); } }); });
+  d.addEventListener('close', function back(){ d.removeEventListener('close', back); if (!done){ f.focus({preventScroll:true}); f.setSelectionRange(a, b); } });
+  d.showModal();
+  (words ? uIn : tIn).focus();
+}
+['pfLink','cLink'].forEach(function(id){ $(id).addEventListener('mousedown', function(e){ e.preventDefault(); }); });
+$('pfLink').addEventListener('click', function(){ openLink($('mPreface')); });
+$('cLink').addEventListener('click', function(){ openLink($('cGloss').hidden ? $('cInterp') : $('cGloss')); });
+document.addEventListener('keydown', function(e){
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.key.toLowerCase() === 'k' || e.code === 'KeyK')) return;
+  var f = linkField(); if (!f) return;
+  e.preventDefault(); openLink(f);
+});
 document.addEventListener('keydown', function(e){
   var el = document.activeElement || {}, tag = el.tagName, field = tag === 'TEXTAREA' || tag === 'INPUT';
   if (!((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z')) return;
