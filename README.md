@@ -11,6 +11,7 @@ nothing to this site or anywhere else.
 |---|---|---|
 | Editor | `editor/index.html` | https://fourscorish.github.io/editor/ |
 | User guides | `docs/*.html` | https://fourscorish.github.io/docs/ |
+| Guides home in Hebrew | `docs/he/index.html` | https://fourscorish.github.io/docs/he/ |
 | A piece | `works/<slug>.html` | https://fourscorish.github.io/works/<slug>.html |
 | Root | `index.html` | sends visitors to gorenyekev.com |
 
