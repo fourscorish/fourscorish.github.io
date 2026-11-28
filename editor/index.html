@@ -195,6 +195,15 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .na{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
 .na button{font:inherit;font-size:12px;padding:3px 8px;border:1px solid var(--e-line);border-radius:5px;background:none;color:var(--e-ink);cursor:pointer;}
 .empty{color:var(--e-mut);font-size:13px;line-height:1.5;}
+#trash{margin-top:14px;}
+#trash summary{cursor:pointer;font-size:13px;color:var(--e-mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+#trashList{list-style:none;margin:6px 0;padding:0;}
+#trashList .ni{cursor:default;opacity:.85;border-style:dashed;}
+#trashEmpty{font:inherit;font-size:12px;padding:3px 8px;border:1px solid var(--e-line);border-radius:5px;background:none;color:var(--e-ink);cursor:pointer;}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 10px 8px 14px;border-radius:8px;background:var(--e-ink);color:var(--e-panel);box-shadow:0 3px 14px rgba(0,0,0,.3);font-size:13.5px;}
+#toastMsg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#toast button{font:inherit;border:0;border-radius:5px;padding:4px 10px;cursor:pointer;background:none;color:var(--e-panel);}
+#toast #toastUndo{background:var(--e-acc);color:#fff;font-weight:600;}
 .subbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;}
 .subbar .note{color:var(--e-mut);font-size:12.5px;}
 .seg{display:inline-flex;border:1px solid var(--e-line);border-radius:6px;overflow:hidden;}
@@ -224,9 +233,10 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <button id="bSave" type="button" title="Save the editable work (.edition.json)">Save</button>
   <button id="bSaveAs" type="button">Save as…</button>
   <button id="bExport" type="button">Export HTML</button>
-  <button id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z outside the text box)">Undo</button>
+  <button id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)">Undo</button>
   <span id="status" aria-live="polite"></span>
 </header>
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button><button id="toastX" type="button" aria-label="Dismiss">×</button></div>
 <nav class="tabs" role="tablist">
   <button role="tab" id="tEdit" aria-selected="true" data-p="pEdit">Edit</button>
   <button role="tab" id="tRead" aria-selected="false" data-p="pRead">Read</button>
@@ -265,7 +275,12 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <div class="row"><button class="ebtn pri" id="cSave" type="button">Save note</button><button class="ebtn" id="cCancel" type="button">Cancel</button><span class="hint">Ctrl/⌘+Enter saves · Esc cancels</span></div>
     </div>
     <div id="listWrap"><h3>Notes <span id="nCount"></span></h3>
-    <ol id="noteList"></ol></div>
+    <ol id="noteList"></ol>
+    <details id="trash" hidden><summary>Recently deleted <span id="tCount"></span></summary>
+      <p class="hint">The last 20 notes you deleted, kept with the work (also in its saved file, never in the exported page). Restore puts a note back on its words.</p>
+      <ol id="trashList"></ol>
+      <button id="trashEmpty" type="button">Empty this list…</button>
+    </details></div>
   </div></aside>
   <div id="herePanel" class="card" hidden aria-live="polite"></div>
   <button id="backNotes" type="button" hidden>Back to notes</button>
@@ -708,6 +723,7 @@ var $ = function(id){ return document.getElementById(id); };
 var LIB_KEY = 'annotated-edition.library.v1';
 var FORMAT = 'annotated-edition', VERSION = 1;
 var src = $('src'), mirror = $('mirror');
+var TRASH_MAX = 20;
 var lib = null, W = null, prevText = '', undo = [], pending = null, comp = null, activeId = null, hereIds = [], hoverId = null;
 var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, saveT = 0, burst = false, burstT = 0;
 
@@ -744,7 +760,7 @@ function persist(){
 function libSize(){ try { return (localStorage.getItem(LIB_KEY) || '').length; } catch(e){ return JSON.stringify(lib).length; } }
 function schedule(){ clearTimeout(saveT); saveT = setTimeout(persist, 350); }
 function blankWork(){
-  return {id:uid('w'), title:'', author:'', preface:'', lang:'he', form:'verse', openView:'annotated', source:'', notes:[],
+  return {id:uid('w'), title:'', author:'', preface:'', lang:'he', form:'verse', openView:'annotated', source:'', notes:[], trash:[],
     created:now(), modified:now(), fileSavedAt:null, exportedAt:null, dirtyFile:true, dirtyExport:true};
 }
 
@@ -787,7 +803,8 @@ function applyEdit(a, b, caret){
   /* Inserting or removing only whitespace (line breaks, blank lines that split or join stanzas)
      changes no wording, so a note it falls inside stays confirmed. */
   var wsOnly = /^\s*$/.test(a.slice(p, oEnd)) && /^\s*$/.test(b.slice(p, nEnd));
-  W.notes.forEach(function(n){
+  /* deleted notes (Recently deleted) move with the text too, so a restored note lands on its words */
+  W.notes.concat(trashOf(W).map(function(t){ return t.note; })).forEach(function(n){
     if (n.status === 'detached') return;
     if (n.e <= p) return;
     if (n.s >= oEnd){ n.s += delta; n.e += delta; return; }
@@ -847,16 +864,20 @@ function toFile(w){
     format:FORMAT, version:VERSION, savedAt:now(),
     work:{id:w.id, title:w.title, author:w.author, preface:w.preface, lang:w.lang, form:w.form, openView:w.openView, created:w.created, modified:w.modified},
     blocks:fb, tail:w.source.slice(last),
-    annotations:w.notes.map(function(n){
-      var o = {id:n.id, kind:n.kind, status:n.status, body:n.body, quote:n.quote, context:{before:n.before || '', after:n.after || ''}, start:null, end:null};
-      if (n.status !== 'detached'){
-        var a = g2b(blocks, n.s, false), z = g2b(blocks, n.e, true);
-        if (a && z){ o.start = {block:fb[a.bi].id, offset:a.off}; o.end = {block:fb[z.bi].id, offset:z.off}; }
-        else o.status = 'detached';
-      }
-      return o;
+    annotations:w.notes.map(noteOut),
+    deleted:trashOf(w).map(function(t){
+      var o = noteOut(t.note); o.deletedAt = t.deletedAt; o.index = t.index; o.after = t.after; o.before = t.before; return o;
     })
   };
+  function noteOut(n){
+    var o = {id:n.id, kind:n.kind, status:n.status, body:n.body, quote:n.quote, context:{before:n.before || '', after:n.after || ''}, start:null, end:null};
+    if (n.status !== 'detached'){
+      var a = g2b(blocks, n.s, false), z = g2b(blocks, n.e, true);
+      if (a && z){ o.start = {block:fb[a.bi].id, offset:a.off}; o.end = {block:fb[z.bi].id, offset:z.off}; }
+      else o.status = 'detached';
+    }
+    return o;
+  }
 }
 function fromFile(o){
   if (!o || o.format !== FORMAT) throw new Error('This is not an Annotated Edition file.');
@@ -874,7 +895,14 @@ function fromFile(o){
   w.lang = wk.lang === 'en' ? 'en' : 'he'; w.form = wk.form === 'prose' ? 'prose' : 'verse'; w.openView = wk.openView === 'clean' ? 'clean' : 'annotated';
   w.source = s;
   w.blockIds = o.blocks.map(function(b){ return String(b.id); }); ensureBlockIds(w);
-  w.notes = o.annotations.map(function(a){
+  w.notes = o.annotations.map(noteIn);
+  w.trash = (Array.isArray(o.deleted) ? o.deleted : []).slice(0, TRASH_MAX).map(function(a){
+    var ref = function(x){ return okId(x) ? x : null; };
+    return {note:noteIn(a), deletedAt:typeof a.deletedAt === 'string' ? a.deletedAt : now(), index:Math.max(0, a.index | 0), after:ref(a.after), before:ref(a.before)};
+  });
+  w.dirtyFile = false; w.fileSavedAt = o.savedAt || now();
+  return w;
+  function noteIn(a){
     var nid = okId(a.id) && !seenN[a.id] ? a.id : uid('n'); seenN[nid] = 1;
     var n = {id:nid, kind:a.kind === 'passage' ? 'passage' : 'term', body:String(a.body || ''), quote:String(a.quote || ''),
       before:a.context ? String(a.context.before || '') : '', after:a.context ? String(a.context.after || '') : '',
@@ -885,9 +913,7 @@ function fromFile(o){
       else if (n.status === 'ok' && s.slice(n.s, n.e) !== n.quote) n.status = 'review';
     } else n.status = 'detached';
     return n;
-  });
-  w.dirtyFile = false; w.fileSavedAt = o.savedAt || now();
-  return w;
+  }
 }
 
 /* ---------- export ---------- */
@@ -981,12 +1007,13 @@ function dialog(title, bodyNodes, actions){
 }
 
 /* ---------- undo ---------- */
-function snap(){ return JSON.stringify({source:W.source, blockIds:W.blockIds, notes:W.notes, title:W.title, author:W.author, preface:W.preface, lang:W.lang, form:W.form, openView:W.openView}); }
+function snap(){ return JSON.stringify({source:W.source, blockIds:W.blockIds, notes:W.notes, trash:trashOf(W), title:W.title, author:W.author, preface:W.preface, lang:W.lang, form:W.form, openView:W.openView}); }
 function pushUndo(fromTyping){ if (!fromTyping){ burst = false; clearTimeout(burstT); } undo.push(snap()); if (undo.length > 200) undo.shift(); $('bUndo').disabled = false; }
 function doUndo(){
   if (!undo.length) return;
   var s = JSON.parse(undo.pop());
   Object.keys(s).forEach(function(k){ W[k] = s[k]; });
+  hideToast();
   if (comp) closeComposer(true);
   loadIntoUI(); changed(true);
   $('bUndo').disabled = !undo.length;
@@ -1103,8 +1130,71 @@ function renderList(){
       var r = getSel(); if (!r){ dialog('Select the new target first', ['Select the words this note belongs to in the text, then press “Reattach to selection” again.'], [{label:'OK', pri:true}]); return; }
       pushUndo(); n.s = r.s; n.e = r.e; n.status = 'ok'; refreshContext(n); changed();
     });
-    btn('Delete', function(){ pushUndo(); W.notes = W.notes.filter(function(m){ return m !== n; }); if (activeId === n.id) activeId = null; changed(); });
+    btn('Delete', function(){ deleteNote(n); });
     li.appendChild(a); ol.appendChild(li);
+  });
+  renderTrash();
+}
+
+/* ---------- deleted notes: Undo bar + Recently deleted ----------
+   A deleted note goes to the work's trash (newest first, last TRASH_MAX), saved with the work.
+   It remembers its neighbours in the notes order so a restore puts it back in its place. */
+function trashOf(w){ if (!Array.isArray(w.trash)) w.trash = []; return w.trash; }
+function deleteNote(n){
+  var i = W.notes.indexOf(n); if (i < 0) return;
+  pushUndo();
+  W.notes.splice(i, 1);
+  var t = trashOf(W);
+  t.unshift({note:n, deletedAt:now(), index:i, after:i ? W.notes[i - 1].id : null, before:i < W.notes.length ? W.notes[i].id : null});
+  if (t.length > TRASH_MAX) t.length = TRASH_MAX;
+  if (activeId === n.id) activeId = null;
+  if (hereIds.indexOf(n.id) >= 0){ hereIds = hereIds.filter(function(x){ return x !== n.id; }); renderHere(); }
+  changed();
+  showToast(n);
+}
+function restoreNote(id){
+  var t = trashOf(W), k = -1;
+  for (var j = 0; j < t.length; j++) if (t[j].note.id === id){ k = j; break; }
+  if (k < 0) return;
+  pushUndo();
+  var e = t.splice(k, 1)[0], n = e.note, ids = W.notes.map(function(m){ return m.id; }), at;
+  if (e.after === null) at = 0;
+  else if (ids.indexOf(e.after) >= 0) at = ids.indexOf(e.after) + 1;
+  else if (e.before && ids.indexOf(e.before) >= 0) at = ids.indexOf(e.before);
+  else at = Math.min(e.index, W.notes.length);
+  W.notes.splice(at, 0, n);
+  refreshContext(n);
+  hideToast();
+  changed();
+}
+function shortQuote(n){ var q = (n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e)).replace(/\s+/g, ' ').trim(); return q.length > 28 ? q.slice(0, 27) + '…' : q; }
+var toastT = 0, toastId = null;
+function showToast(n){
+  toastId = n.id;
+  var m = $('toastMsg'), q = document.createElement('bdi'); q.textContent = shortQuote(n);
+  m.textContent = 'Note deleted: '; m.append('“', q, '”');
+  $('toastUndo').title = 'Bring the note back (' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'Z)';
+  $('toast').hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 10000);
+}
+function hideToast(){ clearTimeout(toastT); toastId = null; $('toast').hidden = true; }
+function renderTrash(){
+  var t = trashOf(W), ol = $('trashList'); ol.textContent = '';
+  $('trash').hidden = !t.length; $('tCount').textContent = t.length ? '(' + t.length + ')' : '';
+  var dir = W.lang === 'he' ? 'rtl' : 'ltr';
+  t.forEach(function(e){
+    var n = e.note, li = document.createElement('li'); li.className = 'ni'; li.dataset.id = n.id;
+    var h = document.createElement('div'); h.className = 'nh';
+    var k = document.createElement('span'); k.className = 'kind'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; h.appendChild(k);
+    var d = new Date(e.deletedAt), when = isNaN(d) ? '' : (d.toDateString() === new Date().toDateString() ? hhmm(e.deletedAt) : d.toLocaleDateString());
+    h.appendChild(document.createTextNode('· deleted ' + when + (n.status === 'detached' ? ' · its words are gone – reattach after restoring' : '')));
+    li.appendChild(h);
+    var q = document.createElement('div'); q.className = 'nq'; q.dir = dir; q.textContent = n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e); li.appendChild(q);
+    var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; b.textContent = n.body; li.appendChild(b);
+    var a = document.createElement('div'), x = document.createElement('button'); a.className = 'na';
+    x.type = 'button'; x.textContent = 'Restore'; x.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+    x.addEventListener('click', function(){ restoreNote(n.id); }); a.appendChild(x); li.appendChild(a);
+    ol.appendChild(li);
   });
 }
 function narrow(){ return window.matchMedia('(max-width:900px)').matches; }
@@ -1257,7 +1347,7 @@ function loadIntoUI(){
 function switchTo(id){
   if (comp) closeComposer(true);
   var next = lib.works[id];
-  persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; $('bUndo').disabled = true; activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
+  persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; hideToast(); $('bUndo').disabled = true; activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
   loadIntoUI(); persist(); showTab('pEdit');
 }
 
@@ -1295,8 +1385,23 @@ $('composer').addEventListener('keydown', function(e){
 [['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
 document.addEventListener('keydown', function(e){
-  var tag = (document.activeElement || {}).tagName;
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && tag !== 'TEXTAREA' && tag !== 'INPUT'){ e.preventDefault(); doUndo(); }
+  var el = document.activeElement || {}, tag = el.tagName, field = tag === 'TEXTAREA' || tag === 'INPUT';
+  if (!((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z')) return;
+  /* Right after a delete the caret is usually still in the text (Delete doesn't take focus), so
+     Ctrl/Cmd+Z there brings the note back while the Undo bar shows. Typing hides the bar, and
+     from then on Ctrl/Cmd+Z in a text box is that box's own undo again. */
+  if (toastId && (!field || el === src)){ e.preventDefault(); restoreNote(toastId); return; }
+  if (!field){ e.preventDefault(); doUndo(); }
+});
+document.addEventListener('input', function(){ if (toastId) hideToast(); }, true);
+$('toastUndo').addEventListener('mousedown', function(e){ e.preventDefault(); });
+$('toastUndo').addEventListener('click', function(){ if (toastId) restoreNote(toastId); });
+$('toastX').addEventListener('click', hideToast);
+$('trashEmpty').addEventListener('click', function(){
+  var c = trashOf(W).length;
+  dialog('Delete ' + c + ' deleted note' + (c > 1 ? 's' : '') + ' for good?',
+    ['They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.'],
+    [{label:'Cancel'}, {label:'Delete for good', pri:true, fn:function(){ pushUndo(); W.trash = []; changed(); }}]);
 });
 document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.p); }); });
 $('wSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
@@ -1397,7 +1502,7 @@ function manageWorks(){
   dialog('Works saved in this browser', [
     'These works are kept only in this browser, on this computer, for this address. The editor file itself holds none of them: sending or uploading annotated-edition-editor.html shares only the built-in sample. Exported pages hold only their own work.',
     ul,
-    'Using ' + fmtKB(libSize()) + ' of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes.'
+    'Using ' + fmtKB(libSize()) + ' of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes; deleted notes stay in each work\'s Recently deleted list.'
   ], [
     {label:'Delete all…', fn:function(){
       confirmDelete('Delete all ' + works.length + ' works from this browser?',
@@ -1424,7 +1529,7 @@ window.addEventListener('storage', function(e){
   }
   if ((mine.modified || '') > (W.modified || '')){
     if (comp) closeComposer(true);
-    lib = s; W = mine; lib.current = W.id; undo = []; $('bUndo').disabled = true;
+    lib = s; W = mine; lib.current = W.id; undo = []; $('bUndo').disabled = true; hideToast();
     loadIntoUI();
   } else { s.works[W.id] = W; lib = s; lib.current = W.id; renderWorkSel(); }
 });
