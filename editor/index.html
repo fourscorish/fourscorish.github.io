@@ -1672,11 +1672,12 @@ window.addEventListener('resize', placeSide);
 window.addEventListener('scroll', queuePlace, {passive:true});
 if (window.ResizeObserver) new ResizeObserver(queuePlace).observe(bar);
 
-/* ---------- sample work (original text written for this tool) ---------- */
+/* ---------- sample work (written by Claude, an AI, for this tool; labelled as such) ---------- */
 function sampleWork(){
   var w = blankWork();
-  w.title = 'חַלּוֹן בַּבֹּקֶר'; w.author = 'שיר לדוגמה'; w.lang = 'he'; w.form = 'verse';
-  w.preface = 'שיר קצר שנכתב לצורך הדגמת הכלי. הפירושים בודקים את הממשק, לא מתיימרים לפרש שירה.';
+  w.title = 'חַלּוֹן בַּבֹּקֶר'; w.author = 'Claude (בינה מלאכותית) · שיר לדוגמה'; w.lang = 'he'; w.form = 'verse';
+  w.preface = 'השיר והפירושים נכתבו כולם על ידי Claude, מודל בינה מלאכותית, כדוגמה בלבד, כדי להדגים את הכלי. הם אינם יצירה של אדם ואינם מתיימרים לפרש שירה ברצינות.\n\n' +
+    '\u2066The poem and all its notes were written by Claude, an AI model, as a sample to show how the editor works. They are not the work of a human author.\u2069';
   w.source = [
     'עַל הַחַלּוֹן נִשְׁעֶנֶת עֵין הַשֶּׁמֶשׁ,',
     'וְעֵינִי, עֲדַיִן כְּבֵדָה, נֶעֱצֶמֶת.',
