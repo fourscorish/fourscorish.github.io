@@ -26,6 +26,9 @@ body{margin:0;font-family:var(--serif);}
 .ae-toggle button:focus-visible,.ae-pmb:focus-visible,.ae-card button:focus-visible,.ae-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .ae-preface{max-width:34rem;font-size:1.02rem;line-height:1.75;margin:0 0 2.4rem;color:var(--ink);opacity:.85;}
 .ae-preface p{margin:0 0 .7em;}
+.ae-a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere;}
+.ae-a:hover{text-decoration-thickness:2px;}
+.ae-a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .ae-body{position:relative;display:grid;grid-template-columns:minmax(0,36rem);}
 @media (min-width:60rem){.ae-body{grid-template-columns:minmax(0,35rem) minmax(0,19rem);column-gap:3.5rem;}}
 .ae-src{font-size:1.3rem;line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
@@ -71,15 +74,19 @@ html.ae-clean .ae-pm,html.ae-clean .ae-com{display:none;}
 .ae-print .pf{font-size:10.5pt;line-height:1.6;margin:0 0 9mm;max-width:120mm;}
 .ae-print .pf p{margin:0 0 2mm;}
 .ae-print .pg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:8mm;margin:0 0 8mm;}
+/* keep a stanza and its notes on one page when they fit (JS marks .fit); a taller group flows from where it is */
+.ae-print .pg.fit{break-inside:avoid;}
 .ae-print.clean .pg{display:block;}
 .ae-print .pl{white-space:pre-wrap;overflow-wrap:break-word;padding-inline-start:1.4em;text-indent:-1.4em;}
 .ae-print.prose .pl{padding-inline-start:0;text-indent:0;}
 .ae-print .rm{font-size:.62em;vertical-align:super;line-height:0;color:#444;margin-inline-start:.05em;}
 .ae-print .pn{font-size:9.5pt;line-height:1.5;border-inline-start:.5pt solid #999;padding-inline-start:4mm;padding-top:1.2mm;}
 .ae-print .pn p{margin:0 0 1.8mm;}
-.ae-print .pn .np{margin-top:3mm;}
+.ae-print .pn .np,.ae-print .pn .np+.nt{margin-top:3mm;}
 .ae-print .pn .pq{color:#444;margin-bottom:.8mm;}
 .ae-print .pn b{font-weight:700;}
+.ae-print .ae-a{color:inherit;text-decoration:none;}
+.ae-print .ae-url{font-size:.88em;color:#444;overflow-wrap:anywhere;}
 @media print{
   @page{size:A4;margin:18mm 16mm 18mm;}
   html,body{background:#fff !important;color:#000;}
@@ -95,7 +102,7 @@ html.ae-clean .ae-pm,html.ae-clean .ae-com{display:none;}
 </head>
 <body>
 <div id="ae-root"></div>
-<script type="application/json" id="ae-data">{"version":1,"lang":"he","form":"verse","title":"יָמִים לְבָנִים","author":"לאה גולדברג","preface":"לאה גולדברג היתה אדם חכם ומשכיל באופן יוצא דופן. היא היתה גם משוררת אמיתית. בלי התחכמויות. ועם שליטה מוחלטת בעברית (ובשפות אחרות). היא השתלבה בקבוצות הספרות בישראל, בדרך כלל אשה אחת בין גברים רבים, והיתה מוערצת עוד בחייה.\nהיא עישנה, ומתה מסרטן הריאות.  רוב חייה היא היתה בודדה והבדידות היתה מרכיב בשירתה. מראה החיצוני אולי היה אחד הגורמים לכך.  היו לה בצעירותה כמה אהבות גדולות ואכזבות גדולות גם, חלקם עם גברים שהיו בזוגיות נוספת במקביל. שנים ארוכות, עד מותה, גרה עם אמה בדירה. אהבה ילדים וכתבה ספרי ושירי ילדים, אבל מעולם לא נישאה ולא היו לה ילדים.\n\nבשנות השמונים (או משהו כזה, אולי השבעים) היתה ברשות השידור יוזמה של הלחנת שירי משוררים, ורבים מהשירים שהולחנו היו שלה. אני מניח שחלק מהשירים שאשלח לך יהיו גם כאלו שמושרים. \nהשיר הזה נכתב בצעירותה, כשעשתה דוקטורט בבון, גרמניה (היא ילידת ליטא).\nהלחין אותו שלמה יידוב: https://youtu.be/aF0zBbPHckE?si=GauJ0eAitbbngwfE https://open.spotify.com/track/0cIFfkUic24Y1j9R795D3W?si=7c029ed255874452\n\nהשיר מדבר על ההשראה שנותן הטבע להשלמה פילוסופית עם המציאות, מבלי להילחם לה, על השלמה, קבלה ופיוס ועל חוסר התלות במציאות החיצונית על מנת למצוא שלווה פנימית. \nלי זה מזכיר מאוד זן ומיינדפולנס, שמסתבר שלא חייבים לדעת כל מיני מושגים בהינדי או סנסקריט כדי להבין אותם.","openView":"annotated","blocks":[{"id":"bgua5ll","text":"יָמִים לְבָנִים, אֲרֻכִּים כְּמוֹ בַּקַּיִץ קַרְנֵי הַחַמָּה.\nשַׁלְוַת־בְּדִידוּת גְּדוֹלָה עַל מֶרְחַב הַנָּהָר.\nחַלּוֹנוֹת פְּתוּחִים לִרְוָחָה אֶל תְּכֵלֶת־דְּמָמָה.\nגְּשָׁרִים יְשָׁרִים וּגְבוֹהִים בֵּין אֶתְמוֹל וּמָחָר.","gap":0},{"id":"bnlmklz","text":"כָּל־כָּךְ קַל לָשֵׂאת שְׁתִיקַתְכֶם, יָמִים לְבָנִים וְרֵיקִים\nהֵן עֵינַי לָמְדוּ לְחַיֵּךְ וְחָדְלוּ מִשֶּׁכְּבָר\nלְזָרֵז עַל לוּחַ־שָׁעוֹן אֶת מֵרוֹץ הַדַּקִּים.\nיְשָׁרִים וּגְבוֹהִים הַגְּשָׁרִים בֵּין אֶתְמוֹל וּמָחָר.","gap":1},{"id":"b5lk8j8","text":"לְבָבִי הִתְרַגֵּל אֶל עַצְמוֹ וּמוֹנֶה בִּמְתִינוּת דְּפִיקוֹתָיו.\nוּלְמֶתֶק הַקֶּצֶב הָרַךְ נִרְגָּע, מִתְפַּיֵּס וּמוַתֵּר,\nכְּתִינוֹק מְזַמֵּר שִׁיר־עַרְשׂוֹ טֶרֶם סְגֹר אֶת עֵינָיו,\nעֵת הָאֵם הַלֵּאָה נִרְדְּמָה וּפָסְקָה מִזַּמֵּר.","gap":1}],"notes":[{"id":"nmww35nmv5hl0c","kind":"term","body":"שמש (אל תכעסי שאני מפרש אם את יודעת. כל מה שלא ברור שברור יפורש","sb":0,"so":54,"eb":0,"eo":61},{"id":"nmww37e1prdcbj","kind":"passage","body":"תיכנסי לאווירה: יושבת מול נהר רחב, אירופאי, בקיץ, שקט, גשרים על הנהר.","sb":0,"so":62,"eb":0,"eo":112},{"id":"nmww398zkwphu7","kind":"passage","body":"ומהנראה מול העיניים - עוברים למטאפורה.","sb":0,"so":169,"eb":0,"eo":224},{"id":"nmww4p9oldncei","kind":"passage","body":"למדתי לחייך במקום להריץ את הזמן ולצפות בלי סבלנות.","sb":1,"so":68,"eb":1,"eo":163},{"id":"nmww4rut8quwvc","kind":"term","body":"דקות: בימי הביניים ובעברית הספרותית של הדורות הקודמים נקראה יחידת הזמן דַּק (בזכר), ולכן ברבים אמרו דקים","sb":1,"so":155,"eb":1,"eo":163},{"id":"nmww4ut5ibhxp9","kind":"passage","body":"אני כבר לא בחרדה ממה יהיה, הלב מקבל ומתרגל לפעימותיו האיטיות ולא מרגיש צורך להילחץ.","sb":2,"so":0,"eb":2,"eo":66},{"id":"nmww4yfiujll3t","kind":"passage","body":"כדאי ונעים לקבל את המציאות, כמו שהיא, לא להילחם בה.","sb":2,"so":68,"eb":2,"eo":125},{"id":"nmww57aoc3onc1","kind":"passage","body":"כמו תינוק שמרגיע את עצמו ושר את שיר הערש שלו לעצמו אחרי שאמו העייפה נרדמה והפסיקה לשיר.","sb":2,"so":127,"eb":2,"eo":236},{"id":"nmww85h5lh4wmw","kind":"term","body":"לשאת כאן במובן להיות מסוגל לסבול","sb":1,"so":15,"eb":1,"eo":22},{"id":"nmww86nacp53ni","kind":"term","body":"בזמן ש...","sb":2,"so":187,"eb":2,"eo":190}]}</script>
+<script type="application/json" id="ae-data">{"version":1,"lang":"he","form":"verse","title":"יָמִים לְבָנִים","author":"לאה גולדברג","preface":"לאה גולדברג היתה אדם חכם ומשכיל באופן יוצא דופן. היא היתה גם משוררת אמיתית. בלי התחכמויות. ועם שליטה מוחלטת בעברית (ובשפות אחרות). היא השתלבה בקבוצות הספרות בישראל, בדרך כלל אשה אחת בין גברים רבים, והיתה מוערצת עוד בחייה.\nהיא עישנה, ומתה מסרטן הריאות.  רוב חייה היא היתה בודדה והבדידות היתה מרכיב בשירתה. מראה החיצוני אולי היה אחד הגורמים לכך.  היו לה בצעירותה כמה אהבות גדולות ואכזבות גדולות גם, חלקם עם גברים שהיו בזוגיות נוספת במקביל. שנים ארוכות, עד מותה, גרה עם אמה בדירה. אהבה ילדים וכתבה ספרי ושירי ילדים, אבל מעולם לא נישאה ולא היו לה ילדים.\n\nבשנות השמונים (או משהו כזה, אולי השבעים) היתה ברשות השידור יוזמה של הלחנת שירי משוררים, ורבים מהשירים שהולחנו היו שלה. אני מניח שחלק מהשירים שאשלח לך יהיו גם כאלו שמושרים. \nהשיר הזה נכתב בצעירותה, כשעשתה דוקטורט בבון, גרמניה (היא ילידת ליטא).\nהלחין אותו שלמה יידוב: https://youtu.be/aF0zBbPHckE?si=GauJ0eAitbbngwfE https://open.spotify.com/track/0cIFfkUic24Y1j9R795D3W?si=7c029ed255874452\n\nהשיר מדבר על ההשראה שנותן הטבע להשלמה פילוסופית עם המציאות, מבלי להילחם לה, על השלמה, קבלה ופיוס ועל חוסר התלות במציאות החיצונית על מנת למצוא שלווה פנימית. \nלי זה מזכיר מאוד זן ומיינדפולנס, שמסתבר שלא חייבים לדעת כל מיני מושגים בהינדי או סנסקריט כדי להבין אותם.","openView":"annotated","blocks":[{"id":"bgua5ll","text":"יָמִים לְבָנִים, אֲרֻכִּים כְּמוֹ בַּקַּיִץ קַרְנֵי הַחַמָּה.\nשַׁלְוַת־בְּדִידוּת גְּדוֹלָה עַל מֶרְחַב הַנָּהָר.\nחַלּוֹנוֹת פְּתוּחִים לִרְוָחָה אֶל תְּכֵלֶת־דְּמָמָה.\nגְּשָׁרִים יְשָׁרִים וּגְבוֹהִים בֵּין אֶתְמוֹל וּמָחָר.","gap":0},{"id":"bnlmklz","text":"כָּל־כָּךְ קַל לָשֵׂאת שְׁתִיקַתְכֶם, יָמִים לְבָנִים וְרֵיקִים\nהֵן עֵינַי לָמְדוּ לְחַיֵּךְ וְחָדְלוּ מִשֶּׁכְּבָר\nלְזָרֵז עַל לוּחַ־שָׁעוֹן אֶת מֵרוֹץ הַדַּקִּים.\nיְשָׁרִים וּגְבוֹהִים הַגְּשָׁרִים בֵּין אֶתְמוֹל וּמָחָר.","gap":1},{"id":"b5lk8j8","text":"לְבָבִי הִתְרַגֵּל אֶל עַצְמוֹ וּמוֹנֶה בִּמְתִינוּת דְּפִיקוֹתָיו.\nוּלְמֶתֶק הַקֶּצֶב הָרַךְ נִרְגָּע, מִתְפַּיֵּס וּמוַתֵּר,\nכְּתִינוֹק מְזַמֵּר שִׁיר־עַרְשׂוֹ טֶרֶם סְגֹר אֶת עֵינָיו,\nעֵת הָאֵם הַלֵּאָה נִרְדְּמָה וּפָסְקָה מִזַּמֵּר.","gap":1}],"notes":[{"id":"nmww35nmv5hl0c","kind":"term","body":"שמש (אל תכעסי שאני מפרש אם את יודעת. כל מה שלא ברור שברור יפורש","sb":0,"so":54,"eb":0,"eo":61},{"id":"nmww37e1prdcbj","kind":"passage","body":"תיכנסי לאווירה: יושבת מול נהר רחב, אירופאי, בקיץ, שקט, גשרים על הנהר.","sb":0,"so":62,"eb":0,"eo":112},{"id":"nmww398zkwphu7","kind":"passage","body":"ומהנראה מול העיניים - עוברים למטאפורה.","sb":0,"so":169,"eb":0,"eo":224},{"id":"nmww4p9oldncei","kind":"passage","body":"למדתי לחייך במקום להריץ את הזמן ולצפות בלי סבלנות.","sb":1,"so":68,"eb":1,"eo":163},{"id":"nmww4rut8quwvc","kind":"term","body":"דקות: בימי הביניים ובעברית הספרותית של הדורות הקודמים נקראה יחידת הזמן דַּק (בזכר), ולכן ברבים אמרו דקים","sb":1,"so":155,"eb":1,"eo":163},{"id":"nmww4ut5ibhxp9","kind":"passage","body":"אני כבר לא בחרדה ממה יהיה, הלב מקבל ומתרגל לפעימותיו האיטיות ולא מרגיש צורך להילחץ.","sb":2,"so":0,"eb":2,"eo":66},{"id":"nmww4yfiujll3t","kind":"passage","body":"כדאי ונעים לקבל את המציאות, כמו שהיא, לא להילחם בה.","sb":2,"so":68,"eb":2,"eo":125},{"id":"nmww57aoc3onc1","kind":"passage","body":"כמו תינוק שמרגיע את עצמו ושר את שיר הערש שלו לעצמו אחרי שאמו העייפה נרדמה והפסיקה לשיר.","sb":2,"so":127,"eb":2,"eo":236}]}</script>
 <script>
 (function(){
 'use strict';
@@ -112,13 +119,47 @@ function el(tag, attrs, kids){
   if (kids) kids.forEach(function(c){ if (c == null) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
   return e;
 }
-function bodyNodes(text){
+/* Links in the preface and in notes (never in the source text): [words](address) and typed addresses.
+   Only http(s), mailto and www. addresses link; anything else stays plain text. One level of (...) is allowed
+   inside an address (Wikipedia). A typed address drops trailing punctuation and an unmatched ")". */
+var LINK_RE = /\[([^\[\]\n]+)\]\(((?:https?:\/\/|mailto:|www\.)(?:[^\s()]|\([^\s()]*\))+)\)|(?:https?:\/\/|www\.)[^\s<>"«»“”]+/gi;
+function findLinks(text){
+  var out = [], m; text = String(text || ''); LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(text))){
+    if (m[1] != null){ out.push({s:m.index, e:m.index + m[0].length, text:m[1], url:m[2], bare:false}); continue; }
+    var u = m[0];
+    for (;;){
+      var c = u.slice(-1);
+      if (/[.,;:!?'"\u2019\u05F3\u05F4\]]/.test(c)) u = u.slice(0, -1);
+      else if (c === ')' && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) u = u.slice(0, -1);
+      else break;
+    }
+    LINK_RE.lastIndex = m.index + Math.max(u.length, 1);
+    if (/^(https?:\/\/|www\.)[^\s]*[^\s.\/:]/i.test(u) && u.length > 8) out.push({s:m.index, e:m.index + u.length, text:u, url:u, bare:true});
+  }
+  return out;
+}
+function hrefOf(url){ return /^www\./i.test(url) ? 'https://' + url : url; }
+function inlineNodes(line, print){
+  var out = [], at = 0;
+  findLinks(line).forEach(function(k){
+    if (k.s > at) out.push(line.slice(at, k.s));
+    var href = hrefOf(k.url), a = el('a', {class:'ae-a', href:href, target:'_blank', rel:'noopener noreferrer', dir:k.bare ? 'ltr' : null, text:k.text});
+    out.push(a);
+    if (print && !k.bare) out.push(' (', el('span', {class:'ae-url', dir:'ltr', text:href.replace(/^mailto:/i, '')}), ')');
+    at = k.e;
+  });
+  if (at < line.length || !out.length) out.push(line.slice(at));
+  return out;
+}
+function bodyNodes(text, print){
   return String(text || '').split(/\n[ \t]*\n/).map(function(par){
     var p = el('p');
-    par.split('\n').forEach(function(line, i){ if (i) p.appendChild(el('br')); p.appendChild(document.createTextNode(line)); });
+    par.split('\n').forEach(function(line, i){ if (i) p.appendChild(el('br')); inlineNodes(line, print).forEach(function(n){ p.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); }); });
     return p;
   });
 }
+AE.findLinks = findLinks; AE.hrefOf = hrefOf;
 function uniqSort(a){ a.sort(function(x,y){return x-y;}); return a.filter(function(v,i){ return i === 0 || v !== a[i-1]; }); }
 function words(q){ return String(q).replace(/\s+/g,' ').trim().split(' '); }
 function shortQ(q, L){ var w = words(q); return L.q1 + (w.length <= 5 ? w.join(' ') : w.slice(0,3).join(' ') + ' … ' + w.slice(-2).join(' ')) + L.q2; }
@@ -421,7 +462,7 @@ function renderPrint(d, P, mode){
   var pass = P.notes.filter(function(n){ return n.kind === 'passage'; });
   if (d.title) root.appendChild(el('h1', {text:d.title}));
   if (d.author) root.appendChild(el('p', {class:'au', text:d.author}));
-  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pf'}, bodyNodes(d.preface)));
+  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pf'}, bodyNodes(d.preface, true)));
   d.blocks.forEach(function(b, bi){
     var sec = el('section', {class:'pg'});
     if (bi > 0 && b.gap > 1) sec.style.marginTop = ((b.gap - 1) * 6) + 'mm';
@@ -446,20 +487,26 @@ function renderPrint(d, P, mode){
     });
     sec.appendChild(ps);
     if (ann && (bT.length || bP.length)){
-      var pn = el('div', {class:'pn'});
-      bT.forEach(function(n){
-        var nodes = bodyNodes(n.body), p = el('p', {class:'nt'}, [el('b', {text:n.quote.replace(/\s+/g,' ')})]);
-        if (marks[n.id]) p.appendChild(el('sup', {class:'rm', text:marks[n.id]}));
-        p.appendChild(document.createTextNode(' '));
-        while (nodes[0] && nodes[0].firstChild) p.appendChild(nodes[0].firstChild);
-        pn.appendChild(p); nodes.slice(1).forEach(function(x){ pn.appendChild(x); });
-      });
-      bP.slice().sort(function(a,c){ return a.s - c.s || c.e - a.e; }).forEach(function(n){
+      /* one list in reading order, so each note sits near the height of its line: by where it starts (a note crossing
+         in from an earlier stanza at the top); at the same start a definition before a passage, a longer passage first */
+      var pn = el('div', {class:'pn'}), at = function(n){ return Math.max(n.s, base); };
+      bT.concat(bP).sort(function(a,c){
+        return at(a) - at(c) || (a.kind === c.kind ? 0 : a.kind === 'term' ? -1 : 1) || c.e - a.e;
+      }).forEach(function(n){
+        if (n.kind === 'term'){
+          var nodes = bodyNodes(n.body, true), p = el('p', {class:'nt'}, [el('b', {text:n.quote.replace(/\s+/g,' ')})]);
+          if (marks[n.id]) p.appendChild(el('sup', {class:'rm', text:marks[n.id]}));
+          p.appendChild(document.createTextNode(' '));
+          while (nodes[0] && nodes[0].firstChild) p.appendChild(nodes[0].firstChild);
+          p.dataset.at = at(n); pn.appendChild(p); nodes.slice(1).forEach(function(x){ pn.appendChild(x); });
+          return;
+        }
         var intro = n.sb !== n.eb
           ? startQ(n.quote, L) + ' (' + P.unit + ' ' + (n.sb + 1) + ') – ' + endQ(n.quote, L) + ' (' + P.unit + ' ' + (n.eb + 1) + ')'
           : shortQ(n.quote, L);
         var div = el('div', {class:'np'}, [el('p', {class:'pq', text:intro})]);
-        bodyNodes(n.body).forEach(function(x){ div.appendChild(x); });
+        div.dataset.at = at(n);
+        bodyNodes(n.body, true).forEach(function(x){ div.appendChild(x); });
         pn.appendChild(div);
       });
       sec.appendChild(pn);
@@ -469,14 +516,28 @@ function renderPrint(d, P, mode){
   return root;
 }
 
+/* Mark the print groups that fit on one A4 page (261mm of 297mm after margins), so only those avoid a page break:
+   pushing a taller group to a new page would just leave the previous page empty. Measured at the print width (178mm). */
+function markFits(roots){
+  roots.forEach(function(root){
+    var st = root.style.cssText;
+    root.style.cssText = 'display:block;position:absolute;visibility:hidden;left:0;top:0;width:178mm;';
+    var mm = root.getBoundingClientRect().width / 178;
+    root.querySelectorAll('.pg').forEach(function(g){ g.classList.toggle('fit', g.getBoundingClientRect().height <= 258 * mm); });
+    root.style.cssText = st;
+  });
+}
+
 AE.boot = function(){
   var d = JSON.parse(document.getElementById('ae-data').textContent);
   var root = document.getElementById('ae-root'), P = prep(d), html = document.documentElement;
   var pA = renderPrint(d, P, 'annotated'), pC = renderPrint(d, P, 'clean');
-  var sim = html.getAttribute('data-sim');
-  if (sim){ var s = sim === 'clean' ? pC : pA; s.classList.add('on'); root.appendChild(s); return; }
+  var sim = html.getAttribute('data-sim'), fit = function(){ markFits(sim ? [sim === 'clean' ? pC : pA] : [pA, pC]); };
+  if (document.fonts) document.fonts.ready.then(fit);
+  window.addEventListener('beforeprint', fit);
+  if (sim){ var s = sim === 'clean' ? pC : pA; s.classList.add('on'); root.appendChild(s); fit(); return; }
   var r = renderReader(d, P);
-  root.appendChild(r.el); root.appendChild(pA); root.appendChild(pC);
+  root.appendChild(r.el); root.appendChild(pA); root.appendChild(pC); fit();
   r.onView = function(v){ pA.classList.toggle('on', v !== 'clean'); pC.classList.toggle('on', v === 'clean'); };
   r.setView(d.openView === 'clean' || !P.notes.length ? 'clean' : 'annotated');
   AE.reader = r;
