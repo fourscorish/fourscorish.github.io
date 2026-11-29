@@ -1,7 +1,7 @@
 {
   "format": "annotated-edition",
   "version": 1,
-  "savedAt": "2026-11-28T18:54:29.222Z",
+  "savedAt": "2026-11-29T07:46:17.279Z",
   "work": {
     "id": "wmww2setubpy81",
     "title": "יָמִים לְבָנִים",
@@ -11,7 +11,7 @@
     "form": "verse",
     "openView": "annotated",
     "created": "2026-11-25T12:04:07.314Z",
-    "modified": "2026-11-28T18:54:12.797Z"
+    "modified": "2026-11-29T07:46:08.218Z"
   },
   "blocks": [
     {
@@ -201,6 +201,25 @@
       "end": {
         "block": "bnlmklz",
         "offset": 163
+      }
+    },
+    {
+      "id": "nmx1jc1qv4eenu",
+      "kind": "term",
+      "status": "ok",
+      "body": "עייפה",
+      "quote": "הַלֵּאָה",
+      "context": {
+        "before": " סְגֹר אֶת עֵינָיו,\nעֵת הָאֵם ",
+        "after": " נִרְדְּמָה וּפָסְקָה מִזַּמֵּ"
+      },
+      "start": {
+        "block": "b5lk8j8",
+        "offset": 197
+      },
+      "end": {
+        "block": "b5lk8j8",
+        "offset": 205
       }
     }
   ],
