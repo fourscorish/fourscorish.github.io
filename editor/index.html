@@ -119,9 +119,21 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .ebtn.pri{background:var(--e-acc);border-color:var(--e-acc);color:#fff;}
 #status{margin-inline-start:auto;color:var(--e-mut);font-size:12.5px;}
 #status .warn{color:var(--e-rev);font-weight:600;}
-.tabs{display:flex;gap:2px;padding:0 14px;background:var(--e-panel);border-bottom:1px solid var(--e-line);}
-.tabs button{font:inherit;border:0;background:none;padding:9px 14px;color:var(--e-mut);cursor:pointer;border-bottom:2px solid transparent;}
-.tabs button[aria-selected=true]{color:var(--e-ink);border-bottom-color:var(--e-acc);font-weight:600;}
+/* Edit / Read / Print preview: part of the pinned top bar, so they are in reach anywhere in a long text */
+.bar .tabs{display:inline-flex;border:1px solid var(--e-acc);border-radius:6px;overflow:hidden;margin-inline-end:8px;}
+.bar .tabs button{font:inherit;border:0;border-radius:0;background:var(--e-panel);color:var(--e-ink);padding:5px 12px;cursor:pointer;}
+.bar .tabs button+button{border-inline-start:1px solid var(--e-acc);}
+.bar .tabs button[aria-selected=true]{background:var(--e-acc);color:#fff;font-weight:600;}
+#bUiLang{font-size:12.5px;}
+.bar-a,.bar-b{display:contents;}
+/* phone: only the row with the view buttons stays pinned; the rest of the bar scrolls away */
+@media (max-width:700px){
+  .bar{display:contents;}
+  .bar-a,.bar-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 14px;background:var(--e-panel);}
+  .bar-a{position:sticky;top:0;z-index:5;padding-bottom:4px;}
+  .bar-a .brand{display:none;}
+  .bar-b{border-bottom:1px solid var(--e-line);padding-top:4px;}
+}
 #pEdit{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:16px 14px 80px;max-width:1300px;margin:0 auto;}
 @media (max-width:900px){#pEdit{grid-template-columns:1fr;}}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 12px;margin-bottom:12px;}
@@ -235,7 +247,15 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
 </head>
 <body>
 <header class="bar">
+  <div class="bar-a">
   <span class="brand">Annotated Edition Editor</span>
+  <nav class="tabs" role="tablist" aria-label="View">
+    <button role="tab" id="tEdit" aria-selected="true" data-p="pEdit">Edit</button>
+    <button role="tab" id="tRead" aria-selected="false" data-p="pRead">Read</button>
+    <button role="tab" id="tPrint" aria-selected="false" data-p="pPrint">Print preview</button>
+  </nav>
+  </div>
+  <div class="bar-b">
   <button id="bFull" type="button" hidden title="Use the whole screen when the editor sits in a small box on another site's page">Full screen</button>
   <select id="workSel" aria-label="Open work"></select>
   <a id="bHelp" href="https://fourscorish.github.io/docs/" target="_blank" rel="noopener" title="User guides, opened in a new tab (needs internet)">Help</a>
@@ -248,13 +268,10 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <button id="bExport" type="button">Export HTML</button>
   <button id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)">Undo</button>
   <span id="status" aria-live="polite"></span>
+  <button id="bUiLang" type="button"></button>
+  </div>
 </header>
 <div id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button><button id="toastX" type="button" aria-label="Dismiss">×</button></div>
-<nav class="tabs" role="tablist">
-  <button role="tab" id="tEdit" aria-selected="true" data-p="pEdit">Edit</button>
-  <button role="tab" id="tRead" aria-selected="false" data-p="pRead">Read</button>
-  <button role="tab" id="tPrint" aria-selected="false" data-p="pPrint">Print preview</button>
-</nav>
 
 <section id="pEdit">
   <div class="main">
@@ -268,7 +285,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <div class="pfhint" id="mPrefaceMore" hidden>The preface is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
       <div class="lnrow"><button class="ebtn sm" id="pfLink" type="button">Link…</button><span class="hint lnhint"></span></div>
     </div>
-    <div class="srcbar">
+    <div class="srcbar" id="srcbar">
       <span class="lbl">Text</span>
       <button class="ebtn" id="bTerm" type="button" disabled>Define term</button>
       <button class="ebtn" id="bPass" type="button" disabled>Interpret passage</button>
@@ -775,9 +792,264 @@ var TRASH_MAX = 20;
 var lib = null, W = null, prevText = '', undo = [], pending = null, comp = null, activeId = null, hereIds = [], hoverId = null;
 var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, saveT = 0, burst = false, burstT = 0;
 
+/* ---------- interface language ----------
+   The editor's own words: Hebrew (default) or English, chosen with the button at the end of the top
+   bar and remembered in this browser. English text is the key; HE holds its Hebrew. A key + '#1' is
+   the form for exactly one ({n} = 1). A work's own language (text direction, reader labels) is separate. */
+var UI_KEY = 'annotated-edition.ui-lang', UIL = 'he';
+try { UIL = localStorage.getItem(UI_KEY) === 'en' ? 'en' : 'he'; } catch(e){}
+var HE = {
+"Annotated Edition Editor": "עורך הערות ופרשנות לטקסטים",
+"Full screen": "מסך מלא",
+"Exit full screen": "יציאה ממסך מלא",
+"Use the whole screen when the editor sits in a small box on another site's page": "שימוש בכל המסך, כשהעורך מוצג בתיבה קטנה בדף של אתר אחר",
+"Open work": "פתיחת עבודה",
+"Help": "עזרה",
+"User guides, opened in a new tab (needs internet)": "המדריכים למשתמש, בלשונית חדשה (דרוש חיבור לאינטרנט)",
+"Manage works…": "ניהול עבודות…",
+"Works saved in this browser: see the space used, delete one, or delete all": "העבודות השמורות בדפדפן הזה: המקום שהן תופסות, מחיקה של אחת או של כולן",
+"New work": "עבודה חדשה",
+"Open file…": "פתיחת קובץ…",
+"Save": "שמירה",
+"Save the editable work (.edition.json)": "שמירת העבודה לעריכה כקובץ ‎.edition.json",
+"Save as…": "שמירה בשם…",
+"Export HTML": "ייצוא HTML",
+"Undo": "ביטול פעולה",
+"Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)": "ביטול הפעולה האחרונה (Ctrl/⌘+Z מחוץ לתיבת הטקסט, ובתוכה מיד אחרי מחיקת הערה)",
+"Dismiss": "סגירה",
+"View": "תצוגה",
+"Edit": "עריכה",
+"Read": "קריאה",
+"Print preview": "תצוגת הדפסה",
+"Title": "כותרת",
+"Author": "מחבר",
+"Language": "שפת הטקסט",
+"Hebrew (RTL)": "עברית (מימין לשמאל)",
+"English (LTR)": "אנגלית (משמאל לימין)",
+"Form": "צורה",
+"Verse (stanzas)": "שירה (בתים)",
+"Prose (paragraphs)": "פרוזה (פסקאות)",
+"Reader opens with": "הקורא רואה תחילה",
+"Notes visible": "את ההערות",
+"Clean text": "את הטקסט בלבד",
+"Preface (optional)": "הקדמה (לא חובה)",
+"The preface is longer than the box. Scroll inside it, or drag its corner to make it bigger.": "ההקדמה ארוכה מהתיבה. אפשר לגלול בתוכה, או לגרור את הפינה שלה כדי להגדיל אותה.",
+"Link…": "קישור…",
+"Text": "טקסט",
+"Define term": "הגדרה למילה",
+"Interpret passage": "פירוש לקטע",
+"Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.": "סמנו קטע כלשהו בטקסט ובחרו סוג הערה. שורה ריקה פותחת בית או פסקה חדשים.",
+"Source text": "הטקסט",
+"Note type": "סוג ההערה",
+"Short definition": "הגדרה קצרה",
+"Interpretation": "פירוש",
+"The interpretation is longer than the box. Scroll inside it, or drag its corner to make it bigger.": "הפירוש ארוך מהתיבה. אפשר לגלול בתוכו, או לגרור את הפינה שלו כדי להגדיל אותו.",
+"Save note": "שמירת ההערה",
+"Cancel": "ביטול",
+"Ctrl/⌘+Enter saves · Esc cancels": "Ctrl/⌘+Enter לשמירה · Esc לביטול",
+"Notes": "הערות",
+"Recently deleted": "נמחקו לאחרונה",
+"The last 20 notes you deleted, kept with the work (also in its saved file, never in the exported page). Restore puts a note back on its words.": "20 ההערות האחרונות שמחקתם, שמורות עם העבודה (גם בקובץ שלה, אף פעם לא בדף המיוצא). שחזור מחזיר הערה אל המילים שלה.",
+"Empty this list…": "ריקון הרשימה…",
+"Back to notes": "חזרה להערות",
+"Desktop": "מחשב",
+"Phone (390px)": "טלפון (רוחב 390)",
+"This is exactly the exported page.": "זה בדיוק הדף המיוצא.",
+"Reader preview": "תצוגה מקדימה לקורא",
+"A4 print preview": "תצוגת הדפסה A4",
+"Annotated": "עם הערות",
+"Clean": "הטקסט בלבד",
+"Print / Save as PDF (A4)…": "הדפסה או שמירה כ-PDF…",
+"Red lines mark approximate page breaks. The browser's print preview is the final check.": "הקווים האדומים מסמנים בקירוב את מעברי העמוד. תצוגת ההדפסה של הדפדפן היא הבדיקה הסופית.",
+"Browser storage is full": "אחסון הדפדפן מלא",
+"This browser has no room left for the editor's autosave, so your latest changes are not autosaved.": "אין עוד מקום בדפדפן הזה לשמירה האוטומטית של העורך, ולכן השינויים האחרונים לא נשמרו.",
+"Save this work to a file now (Save). Then free space with Manage works: delete works you have saved to files or no longer need.": "שמרו את העבודה לקובץ עכשיו (שמירה). אחר כך פנו מקום בניהול עבודות: מחקו עבודות ששמרתם לקבצים או שאינכם צריכים עוד.",
+"OK": "אישור",
+"This is not an Annotated Edition file.": "זה אינו קובץ של העורך.",
+"The file has no version number.": "אין בקובץ מספר גרסה.",
+"This file was written by a newer version (v{v}) of the editor. Use the newer editor to open it.": "הקובץ נכתב בגרסה חדשה יותר של העורך (גרסה {v}). פתחו אותו בעורך החדש.",
+"The file is incomplete.": "הקובץ אינו שלם.",
+"Untitled": "ללא כותרת",
+"File name": "שם הקובץ",
+"The file goes to your Downloads folder. Move it into your works folder afterwards.": "הקובץ נשמר בתיקיית ההורדות. אחר כך העבירו אותו לתיקיית העבודות שלכם.",
+"Editable work": "עבודה לעריכה",
+"Web page": "דף אינטרנט",
+"Could not save": "השמירה נכשלה",
+"Autosaved in this browser {t}": "נשמר אוטומטית בדפדפן {t}",
+"Autosave on": "שמירה אוטומטית פעילה",
+"Browser storage full – save to file!": "אחסון הדפדפן מלא – שמרו לקובץ!",
+"Browser storage unavailable – save to file!": "אחסון הדפדפן אינו זמין – שמרו לקובץ!",
+"File: unsaved changes": "קובץ: יש שינויים שלא נשמרו",
+"Saved “{name}” {t}": "נשמר \"{name}\" {t}",
+"Saved {t}": "נשמר {t}",
+"File: never saved": "קובץ: עוד לא נשמר",
+"Export: out of date": "ייצוא: לא עדכני",
+"Export: current": "ייצוא: עדכני",
+"Export: none": "ייצוא: אין",
+"{n} notes need attention": "{n} הערות דורשות טיפול",
+"{n} notes need attention#1": "הערה אחת דורשת טיפול",
+"● = changes not saved to a file. Save them with Save.": "● = שינויים שלא נשמרו לקובץ. שמרו אותם בכפתור שמירה.",
+"No notes yet. Select words in the text and choose “Define term” or “Interpret passage”.": "אין עדיין הערות. סמנו מילים בטקסט ובחרו \"הגדרה למילה\" או \"פירוש לקטע\".",
+"Click to show it in the text. Double-click to edit.": "לחיצה מראה את ההערה בטקסט. לחיצה כפולה פותחת אותה לעריכה.",
+"Term": "הגדרה",
+"Passage": "פירוש",
+"· wording changed – review": "· הנוסח השתנה – יש לבדוק",
+"· target deleted – reattach or delete": "· המילים נמחקו – יש לחבר מחדש או למחוק",
+"now: ": "עכשיו: ",
+"was: ": "היה: ",
+"Accept new wording": "קבלת הנוסח החדש",
+"Reattach to selection": "חיבור למילים המסומנות",
+"Select the new target first": "סמנו קודם את המילים",
+"Select the words this note belongs to in the text, then press “Reattach to selection” again.": "סמנו בטקסט את המילים שההערה שייכת להן, ולחצו שוב \"חיבור למילים המסומנות\".",
+"Delete": "מחיקה",
+"Note deleted: ": "ההערה נמחקה: ",
+"Bring the note back ({k}Z)": "החזרת ההערה ({k}Z)",
+"· deleted {when}": "· נמחקה {when}",
+" · its words are gone – reattach after restoring": " · המילים שלה נמחקו – יש לחבר אותה מחדש אחרי השחזור",
+"Restore": "שחזור",
+"{n} notes on this word": "{n} הערות על המילה הזו",
+"{n} notes on this word#1": "הערה על המילה הזו",
+"Close": "סגירה",
+"Selected {n} words. Choose a note type.": "סומנו {n} מילים. בחרו סוג הערה.",
+"Selected {n} words. Choose a note type.#1": "סומנה מילה אחת. בחרו סוג הערה.",
+"  (detached)": "  (מנותקת)",
+"Editing note.": "עריכת הערה.",
+"Writing a new note on the highlighted text.": "כתיבת הערה חדשה על הטקסט המסומן.",
+"{n} notes need review in Edit and are left out of this preview.": "{n} הערות דורשות בדיקה בעריכה, ולכן אינן מוצגות כאן.",
+"{n} notes need review in Edit and are left out of this preview.#1": "הערה אחת דורשת בדיקה בעריכה, ולכן אינה מוצגת כאן.",
+"To link words: select them, then Link… or {k}. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.": "לקישור מילים: סמנו אותן ולחצו קישור… או {k}. לשינוי או להסרה של קישור: שימו בו את הסמן ועשו אותו דבר. כתובת אינטרנט מוקלדת (https://… או www.…) הופכת לקישור מעצמה.",
+"Add, change or remove a link ({k})": "הוספה, שינוי או הסרה של קישור ({k})",
+"Edit link": "עריכת קישור",
+"Add link": "הוספת קישור",
+"Words shown": "המילים המוצגות",
+"Address": "כתובת",
+"That is not a web address. Use one like https://example.org or an email address.": "זו אינה כתובת אינטרנט. כתבו כתובת כמו https://example.org או כתובת דוא\"ל.",
+"Type or paste the address.": "הקלידו או הדביקו את הכתובת.",
+"Save link": "שמירת הקישור",
+"Remove link": "הסרת הקישור",
+"Delete {n} deleted notes for good?": "למחוק לצמיתות {n} הערות שנמחקו?",
+"Delete {n} deleted notes for good?#1": "למחוק לצמיתות הערה אחת שנמחקה?",
+"They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.": "הן יוצאות מרשימת \"נמחקו לאחרונה\" ואי אפשר עוד לשחזר אותן משם. כפתור ביטול פעולה בסרגל העליון עדיין מחזיר אותן, עד שהדף נסגר.",
+"Delete for good": "מחיקה לצמיתות",
+"Some notes need attention": "יש הערות שדורשות טיפול",
+"{n} note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.": "{n} הערות כבר אינן תואמות לנוסח או למילים שנשמרו. הן נשארות ברשימת ההערות לבדיקה או לחיבור מחדש.",
+"{n} note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.#1": "הערה אחת כבר אינה תואמת לנוסח או למילים שנשמרו. היא נשארת ברשימת ההערות לבדיקה או לחיבור מחדש.",
+"“{t}” has newer changes in this browser": "ל\"{t}\" יש בדפדפן הזה שינויים חדשים יותר",
+"This browser holds changes to this work that are newer than the file and were never saved to a file.": "בדפדפן הזה יש שינויים בעבודה שחדשים יותר מהקובץ ומעולם לא נשמרו לקובץ.",
+"Browser version: last changed {a}. File: last changed {b}.": "הגרסה בדפדפן: שונתה לאחרונה {a}. הקובץ: שונה לאחרונה {b}.",
+"Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.": "אפשר להשאיר את הגרסה שבדפדפן (ואז לשמור אותה לקובץ), או להשתמש בקובץ במקומה. בשני המקרים נשאר עותק אחד. אחרי \"שימוש בקובץ\", ביטול פעולה בסרגל העליון מחזיר את הגרסה שבדפדפן, עד שהדף נסגר.",
+"Use the file": "שימוש בקובץ",
+"Keep the browser version": "השארת הגרסה שבדפדפן",
+"Could not open file": "פתיחת הקובץ נכשלה",
+"Open file": "פתיחת קובץ",
+"Choose the .edition.json file to open.": "בחרו את קובץ ה-‎.edition.json שברצונכם לפתוח.",
+"Choose file…": "בחירת קובץ…",
+"[wording changed] ": "[הנוסח השתנה] ",
+"[detached] ": "[מנותקת] ",
+"{n} unresolved notes": "{n} הערות שלא טופלו",
+"{n} unresolved notes#1": "הערה אחת שלא טופלה",
+"These notes are not attached to confirmed text:": "ההערות האלה אינן מחוברות לטקסט מאושר:",
+"Resolve them in Edit, or export now and leave them out of the published page. They stay in your editable work either way.": "אפשר לטפל בהן בעריכה, או לייצא עכשיו בלעדיהן. בכל מקרה הן נשארות בעבודה שלכם.",
+"Go back and resolve": "חזרה לטיפול בהן",
+"Export without them": "ייצוא בלעדיהן",
+"open · ": "פתוחה · ",
+" · not saved to a file": " · לא נשמרה לקובץ",
+"Delete “{t}”?": "למחוק את \"{t}\"?",
+"Its latest version was never saved to a file. Deleting it here loses it for good.": "הגרסה האחרונה שלה לא נשמרה לקובץ. מחיקה כאן מאבדת אותה לצמיתות.",
+"It is removed from this browser only. Your saved file is not touched.": "היא נמחקת רק מהדפדפן הזה. הקובץ ששמרתם לא נפגע.",
+"Works saved in this browser": "עבודות שמורות בדפדפן הזה",
+"These works are kept only in this browser, on this computer, for this address. The editor file itself holds none of them: sending or uploading annotated-edition-editor.html shares only the built-in sample. Exported pages hold only their own work.": "העבודות האלה שמורות רק בדפדפן הזה, במחשב הזה ולכתובת הזו. קובץ העורך עצמו אינו מכיל אף אחת מהן: מי שמקבל את annotated-edition-editor.html מקבל רק את הדוגמה המובנית. דף מיוצא מכיל רק את העבודה שלו.",
+"Using {kb} of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes; deleted notes stay in each work's Recently deleted list.": "בשימוש: {kb} מתוך כ-\u20665 MB\u2069 שהדפדפן מאפשר (שיר רגיל עם הערות תופס \u20665–50 KB\u2069). היסטוריית ביטול הפעולות נשמרת רק בזיכרון ונעלמת כשהדף נסגר; הערות שנמחקו נשארות ברשימת \"נמחקו לאחרונה\" של כל עבודה.",
+"Merge duplicate copies…": "איחוד עותקים כפולים…",
+"Restore {n} removed copies": "שחזור {n} עותקים שהוסרו",
+"Restore {n} removed copies#1": "שחזור עותק אחד שהוסר",
+"Forget removed copies…": "מחיקת העותקים שהוסרו…",
+"Forget the removed copies?": "למחוק את העותקים שהוסרו?",
+"The backup of {n} copies removed by a merge is deleted for good, to free space.": "הגיבוי של {n} עותקים שהוסרו באיחוד נמחק לצמיתות, כדי לפנות מקום.",
+"The backup of {n} copies removed by a merge is deleted for good, to free space.#1": "הגיבוי של עותק אחד שהוסר באיחוד נמחק לצמיתות, כדי לפנות מקום.",
+"Forget them": "מחיקה לצמיתות",
+"Delete all…": "מחיקת הכול…",
+"Delete all {n} works from this browser?": "למחוק את כל {n} העבודות מהדפדפן הזה?",
+"{n} of them have changes never saved to a file and will be lost for good.": "ב-{n} מהן יש שינויים שלא נשמרו לקובץ, והם יאבדו לצמיתות.",
+"{n} of them have changes never saved to a file and will be lost for good.#1": "באחת מהן יש שינויים שלא נשמרו לקובץ, והם יאבדו לצמיתות.",
+"All of them have been saved to files; the files are not touched.": "כולן נשמרו לקבצים; הקבצים לא נפגעים.",
+"The editor then starts again with only the sample.": "אחר כך העורך מתחיל מחדש עם הדוגמה בלבד.",
+"Delete all for good": "מחיקת הכול לצמיתות",
+"Newest · ": "החדש ביותר · ",
+"last changed {w}": "שונה לאחרונה {w}",
+"{n} notes": "{n} הערות",
+"{n} notes#1": "הערה אחת",
+"{n} characters": "{n} תווים",
+"not saved to a file": "לא נשמר לקובץ",
+"saved to a file": "נשמר לקובץ",
+"Keep all of them: they are different works": "להשאיר את כולם: אלה עבודות שונות",
+"Duplicate copies of the same work": "עותקים כפולים של אותה עבודה",
+"Earlier versions of the editor sometimes opened a file as an extra copy, “… (from file)”. These works look like copies of each other. Choose the copy to keep for each; the newest is chosen for you.": "גרסאות קודמות של העורך פתחו לפעמים קובץ כעותק נוסף, \"… (from file)\". העבודות האלה נראות כעותקים זו של זו. בחרו לכל אחת את העותק שיישאר; החדש ביותר כבר מסומן.",
+"The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.": "שאר העותקים יוצאים מתפריט העבודות, אבל נשמרים בגיבוי בדפדפן הזה: ביטול פעולה מיד אחר כך, או שחזור בניהול עבודות. הקבצים שלכם לא נפגעים.",
+"Not now": "לא עכשיו",
+"Keep the chosen copies": "השארת העותקים שנבחרו",
+"Could not merge": "האיחוד נכשל",
+"There is not enough room in this browser to keep a backup of the removed copies, so nothing was removed. Save the works to files, delete ones you no longer need in Manage works, then try again.": "אין בדפדפן הזה מספיק מקום לגיבוי העותקים שהוסרו, ולכן שום דבר לא הוסר. שמרו את העבודות לקבצים, מחקו בניהול עבודות את מה שאינכם צריכים, ונסו שוב.",
+"Merged": "אוחד",
+"{n} copies were removed from the work menu and kept in a backup in this browser. Manage works can restore them later.": "{n} עותקים הוסרו מתפריט העבודות ונשמרו בגיבוי בדפדפן הזה. אפשר לשחזר אותם בניהול עבודות.",
+"{n} copies were removed from the work menu and kept in a backup in this browser. Manage works can restore them later.#1": "עותק אחד הוסר מתפריט העבודות ונשמר בגיבוי בדפדפן הזה. אפשר לשחזר אותו בניהול עבודות.",
+"Could not restore": "השחזור נכשל",
+"There is not enough room in this browser. Free space in Manage works and try again.": "אין מספיק מקום בדפדפן הזה. פנו מקום בניהול עבודות ונסו שוב.",
+"Work deleted in another tab": "העבודה נמחקה בלשונית אחרת",
+"“{t}” was deleted in another tab or window, so this tab moved to another work.": "\"{t}\" נמחקה בלשונית או בחלון אחרים, ולכן הלשונית הזו עברה לעבודה אחרת.",
+"unknown": "לא ידוע",
+"Switch the editor to English": "הצגת העורך באנגלית"
+};
+var EN1 = {
+"{n} notes need attention#1": "1 note needs attention",
+"{n} notes on this word#1": "Note on this word",
+"Selected {n} words. Choose a note type.#1": "Selected 1 word. Choose a note type.",
+"{n} notes need review in Edit and are left out of this preview.#1": "1 note needs review in Edit and is left out of this preview.",
+"Delete {n} deleted notes for good?#1": "Delete 1 deleted note for good?",
+"{n} unresolved notes#1": "1 unresolved note",
+"Restore {n} removed copies#1": "Restore 1 removed copy",
+"The backup of {n} copies removed by a merge is deleted for good, to free space.#1": "The backup of 1 copy removed by a merge is deleted for good, to free space.",
+"{n} of them have changes never saved to a file and will be lost for good.#1": "1 of them has changes never saved to a file and will be lost for good.",
+"{n} notes#1": "1 note",
+"{n} copies were removed from the work menu and kept in a backup in this browser. Manage works can restore them later.#1": "1 copy was removed from the work menu and kept in a backup in this browser. Manage works can restore them later."
+};
+function T(k, v){
+  var d = UIL === 'he' ? HE : EN1, r = (v && v.n === 1 && d[k + '#1']) || (UIL === 'he' && HE[k]) || k;
+  return v ? r.replace(/\{(\w+)\}/g, function(m, x){ return x in v ? v[x] : m; }) : r;
+}
+/* Static words in the page: each text node and title / aria-label / placeholder keeps its English
+   original and shows T() of it. Places filled by code, and the author's own text, are skipped. */
+var I18N_SKIP = '#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,script,style,iframe';
+var orig = new WeakMap();
+function applyStatic(){
+  var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (var n; (n = walk.nextNode());){
+    if (!n.parentElement || n.parentElement.closest(I18N_SKIP)) continue;
+    if (!orig.has(n)){ if (!n.nodeValue.trim()) continue; orig.set(n, n.nodeValue); }
+    var o = orig.get(n), k = o.trim();
+    n.nodeValue = o.replace(k, T(k));
+  }
+  document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(function(el){
+    if (el.closest(I18N_SKIP)) return;
+    ['title','aria-label','placeholder'].forEach(function(a){
+      if (!el.hasAttribute(a)) return;
+      var key = 'data-en-' + a; if (!el.hasAttribute(key)) el.setAttribute(key, el.getAttribute(a));
+      el.setAttribute(a, T(el.getAttribute(key)));
+    });
+  });
+}
+var DOCS_URL = 'https://fourscorish.github.io/docs/';
+function applyUiLang(){
+  var h = document.documentElement; h.lang = UIL; h.dir = UIL === 'he' ? 'rtl' : 'ltr';
+  applyStatic();
+  var b = $('bUiLang'); b.textContent = UIL === 'he' ? 'English' : 'עברית'; b.lang = UIL === 'he' ? 'en' : 'he';
+  b.title = UIL === 'he' ? T('Switch the editor to English') : 'Show the editor in Hebrew';
+  $('bHelp').href = DOCS_URL + (UIL === 'he' ? 'he/' : '');
+}
+function loc(){ return UIL === 'he' ? 'he-IL' : []; }   /* dates and times follow the interface language */
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function now(){ return new Date().toISOString(); }
-function hhmm(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+function hhmm(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocaleTimeString(loc(), {hour:'2-digit', minute:'2-digit'}); }
 
 /* ---------- library / autosave ---------- */
 function loadLib(){
@@ -800,9 +1072,9 @@ function persist(){
   /* Warn once per episode of full storage, not on every keystroke. */
   if (storageFull && !fullWarned && W && !$('dlg').open){
     fullWarned = true;
-    dialog('Browser storage is full', ['This browser has no room left for the editor\'s autosave, so your latest changes are not autosaved.',
-      'Save this work to a file now (Save). Then free space with Manage works: delete works you have saved to files or no longer need.'],
-      [{label:'Manage works…', fn:manageWorks}, {label:'OK', pri:true}]);
+    dialog(T('Browser storage is full'), [T('This browser has no room left for the editor\'s autosave, so your latest changes are not autosaved.'),
+      T('Save this work to a file now (Save). Then free space with Manage works: delete works you have saved to files or no longer need.')],
+      [{label:T('Manage works…'), fn:manageWorks}, {label:T('OK'), pri:true}]);
   }
 }
 function libSize(){ try { return (localStorage.getItem(LIB_KEY) || '').length + (localStorage.getItem(LIB_KEY + '.removed') || '').length; } catch(e){ return JSON.stringify(lib).length; } }
@@ -928,10 +1200,10 @@ function toFile(w){
   }
 }
 function fromFile(o){
-  if (!o || o.format !== FORMAT) throw new Error('This is not an Annotated Edition file.');
-  if (typeof o.version !== 'number') throw new Error('The file has no version number.');
-  if (o.version > VERSION) throw new Error('This file was written by a newer version (v' + o.version + ') of the editor. Use the newer editor to open it.');
-  if (!Array.isArray(o.blocks) || !Array.isArray(o.annotations) || !o.work) throw new Error('The file is incomplete.');
+  if (!o || o.format !== FORMAT) throw new Error(T('This is not an Annotated Edition file.'));
+  if (typeof o.version !== 'number') throw new Error(T('The file has no version number.'));
+  if (o.version > VERSION) throw new Error(T('This file was written by a newer version (v{v}) of the editor. Use the newer editor to open it.', {v:o.version}));
+  if (!Array.isArray(o.blocks) || !Array.isArray(o.annotations) || !o.work) throw new Error(T('The file is incomplete.'));
   var s = '', starts = {};
   o.blocks.forEach(function(b){ s += String(b.sep || ''); starts[b.id] = s.length; s += String(b.text || ''); });
   s += String(o.tail || '');
@@ -996,6 +1268,8 @@ function inOtherSiteFrame(){ try { return window.top !== window.self && !window.
 var FS = typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function' && !inOtherSiteFrame();
 // Embedded in another site's page (e.g. Wix, whose phone layout shrinks the box), offer full screen.
 // iPhone Safari has no element full screen, so the button stays hidden there.
+function fullLabel(){ var bf = $('bFull'); bf.textContent = T(document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+  bf.title = T("Use the whole screen when the editor sits in a small box on another site's page"); }
 (function(){
   var bf = document.getElementById('bFull');
   if (!inOtherSiteFrame() || !document.fullscreenEnabled) return;
@@ -1004,7 +1278,7 @@ var FS = typeof window.showSaveFilePicker === 'function' && typeof window.showOp
     var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     if (p && p.catch) p.catch(function(){});
   };
-  document.addEventListener('fullscreenchange', function(){ bf.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+  document.addEventListener('fullscreenchange', fullLabel);
 })();
 function pickerRefused(err){ return !!err && (err.name === 'SecurityError' || /cross.origin|sub ?frame/i.test(String(err.message))); }
 function nameDialog(base, ext, done){
@@ -1012,8 +1286,8 @@ function nameDialog(base, ext, done){
   var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:6px;';
   var ex = document.createElement('span'); ex.textContent = ext; ex.style.color = 'var(--e-mut)';
   row.appendChild(inp); row.appendChild(ex);
-  dialog('File name', [row, 'The file goes to your Downloads folder. Move it into your works folder afterwards.'],
-    [{label:'Cancel'}, {label:'Save', pri:true, fn:function(){ done(cleanName(inp.value)); }}]);
+  dialog(T('File name'), [row, T('The file goes to your Downloads folder. Move it into your works folder afterwards.')],
+    [{label:T('Cancel')}, {label:T('Save'), pri:true, fn:function(){ done(cleanName(inp.value)); }}]);
   setTimeout(function(){ inp.focus(); inp.select(); }, 30);
   inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); $('dlg').close(); done(cleanName(inp.value)); } });
 }
@@ -1023,8 +1297,8 @@ function saveAs(kind, text, done){
   var base = W.fileName || cleanName(W.title);
   if (FS){
     var opts = {suggestedName: base + ext, types:[kind === 'work'
-      ? {description:'Editable work', accept:{'application/json':['.json']}}
-      : {description:'Web page', accept:{'text/html':['.html']}}]};
+      ? {description:T('Editable work'), accept:{'application/json':['.json']}}
+      : {description:T('Web page'), accept:{'text/html':['.html']}}]};
     if (lastDir) opts.startIn = lastDir;
     window.showSaveFilePicker(opts).then(function(h){
       return h.createWritable().then(function(w){ return w.write(text).then(function(){ return w.close(); }); }).then(function(){
@@ -1034,7 +1308,7 @@ function saveAs(kind, text, done){
       });
     }).catch(function(err){
       if (pickerRefused(err)){ FS = false; saveAs(kind, text, done); return; }
-      if (err && err.name !== 'AbortError') dialog('Could not save', [String(err.message || err)], [{label:'OK', pri:true}]);
+      if (err && err.name !== 'AbortError') dialog(T('Could not save'), [String(err.message || err)], [{label:T('OK'), pri:true}]);
     });
     return;
   }
@@ -1077,20 +1351,20 @@ function renderStatus(){
   var st = $('status'); st.textContent = '';
   function add(t, warn){ var s = document.createElement('span'); s.textContent = t; if (warn) s.className = 'warn'; st.appendChild(s); st.appendChild(document.createTextNode('  ·  ')); }
   if (!W) return;
-  if (storageOK) add(lastAuto ? 'Autosaved in this browser ' + hhmm(lastAuto) : 'Autosave on');
-  else add(storageFull ? 'Browser storage full – save to file!' : 'Browser storage unavailable – save to file!', true);
-  add(W.fileSavedAt ? (W.dirtyFile ? 'File: unsaved changes' : 'Saved ' + (W.savedName ? '“' + W.savedName + '” ' : '') + hhmm(W.fileSavedAt)) : 'File: never saved', W.dirtyFile);
-  add(W.exportedAt ? (W.dirtyExport ? 'Export: out of date' : 'Export: current') : 'Export: none');
+  if (storageOK) add(lastAuto ? T('Autosaved in this browser {t}', {t:hhmm(lastAuto)}) : T('Autosave on'));
+  else add(T(storageFull ? 'Browser storage full – save to file!' : 'Browser storage unavailable – save to file!'), true);
+  add(W.fileSavedAt ? (W.dirtyFile ? T('File: unsaved changes') : W.savedName ? T('Saved “{name}” {t}', {name:W.savedName, t:hhmm(W.fileSavedAt)}) : T('Saved {t}', {t:hhmm(W.fileSavedAt)})) : T('File: never saved'), W.dirtyFile);
+  add(T(W.exportedAt ? (W.dirtyExport ? 'Export: out of date' : 'Export: current') : 'Export: none'));
   var bad = W.notes.filter(function(n){ return n.status !== 'ok'; }).length;
-  if (bad) add(bad + ' note' + (bad > 1 ? 's' : '') + ' need attention', true);
+  if (bad) add(T('{n} notes need attention', {n:bad}), true);
   if (st.lastChild) st.removeChild(st.lastChild);
 }
 function renderWorkSel(){
   var sel = $('workSel'); sel.textContent = '';
   Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }).forEach(function(w){
-    var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile ? '● ' : '') + (w.title || 'Untitled'); if (w.id === W.id) o.selected = true; sel.appendChild(o);
+    var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile ? '● ' : '') + (w.title || T('Untitled')); if (w.id === W.id) o.selected = true; sel.appendChild(o);
   });
-  sel.title = '● = changes not saved to a file. Save them with Save.';
+  sel.title = T('● = changes not saved to a file. Save them with Save.'); sel.setAttribute('aria-label', T('Open work'));
 }
 
 /* ---------- mirror (highlights behind the textarea) ---------- */
@@ -1151,12 +1425,12 @@ function renderList(){
   var ol = $('noteList'); ol.textContent = '';
   var list = W.notes.slice().sort(function(a, b){ return (a.status === 'detached') - (b.status === 'detached') || a.s - b.s || b.e - a.e; });
   $('nCount').textContent = list.length ? '(' + list.length + ')' : '';
-  if (!list.length){ var e = document.createElement('li'); e.className = 'empty'; e.textContent = 'No notes yet. Select words in the text and choose “Define term” or “Interpret passage”.'; ol.appendChild(e); return; }
+  if (!list.length){ var e = document.createElement('li'); e.className = 'empty'; e.textContent = T('No notes yet. Select words in the text and choose “Define term” or “Interpret passage”.'); ol.appendChild(e); return; }
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   list.forEach(function(n){
     var li = document.createElement('li'); li.className = 'ni st-' + n.status + (n.id === activeId ? ' act' : '') + (hereIds.indexOf(n.id) >= 0 ? ' here' : ''); li.dataset.id = n.id;
     if (n.status !== 'detached'){
-      li.tabIndex = 0; li.title = 'Click to show it in the text. Double-click to edit.';
+      li.tabIndex = 0; li.title = T('Click to show it in the text. Double-click to edit.');
       li.addEventListener('click', function(e){ if (!e.target.closest('button')) goTo(n); });
       li.addEventListener('dblclick', function(e){ if (!e.target.closest('button')) openComposer(n.kind, {s:n.s, e:n.e}, n); });
       li.addEventListener('keydown', function(e){ if (e.target === li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); goTo(n); } });
@@ -1164,22 +1438,22 @@ function renderList(){
       li.addEventListener('mouseleave', function(){ if (hoverId === n.id){ hoverId = null; renderMirror(); } });
     }
     var h = document.createElement('div'); h.className = 'nh';
-    var k = document.createElement('span'); k.className = 'kind'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; h.appendChild(k);
-    if (n.status !== 'ok'){ var s = document.createElement('span'); s.className = 'stat'; s.textContent = n.status === 'review' ? '· wording changed – review' : '· target deleted – reattach or delete'; h.appendChild(s); }
+    var k = document.createElement('span'); k.className = 'kind'; k.textContent = T(n.kind === 'term' ? 'Term' : 'Passage'); h.appendChild(k);
+    if (n.status !== 'ok'){ var s = document.createElement('span'); s.className = 'stat'; s.textContent = T(n.status === 'review' ? '· wording changed – review' : '· target deleted – reattach or delete'); h.appendChild(s); }
     li.appendChild(h);
     var q = document.createElement('div'); q.className = 'nq'; q.dir = dir;
-    q.textContent = n.status === 'review' ? 'now: ' + W.source.slice(n.s, n.e) + '\nwas: ' + n.quote : n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e);
+    q.textContent = n.status === 'review' ? T('now: ') + W.source.slice(n.s, n.e) + '\n' + T('was: ') + n.quote : n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e);
     li.appendChild(q);
     var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; showBody(b, n.body); li.appendChild(b);
     var a = document.createElement('div'); a.className = 'na';
     function btn(label, fn){ var x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('mousedown', function(e){ e.preventDefault(); }); x.addEventListener('click', fn); a.appendChild(x); }
-    btn('Edit', function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
-    if (n.status === 'review') btn('Accept new wording', function(){ pushUndo(); n.status = 'ok'; refreshContext(n); changed(); });
-    if (n.status !== 'ok') btn('Reattach to selection', function(){
-      var r = getSel(); if (!r){ dialog('Select the new target first', ['Select the words this note belongs to in the text, then press “Reattach to selection” again.'], [{label:'OK', pri:true}]); return; }
+    btn(T('Edit'), function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
+    if (n.status === 'review') btn(T('Accept new wording'), function(){ pushUndo(); n.status = 'ok'; refreshContext(n); changed(); });
+    if (n.status !== 'ok') btn(T('Reattach to selection'), function(){
+      var r = getSel(); if (!r){ dialog(T('Select the new target first'), [T('Select the words this note belongs to in the text, then press “Reattach to selection” again.')], [{label:T('OK'), pri:true}]); return; }
       pushUndo(); n.s = r.s; n.e = r.e; n.status = 'ok'; refreshContext(n); changed();
     });
-    btn('Delete', function(){ deleteNote(n); });
+    btn(T('Delete'), function(){ deleteNote(n); });
     li.appendChild(a); ol.appendChild(li);
   });
   renderTrash();
@@ -1221,8 +1495,8 @@ var toastT = 0, toastId = null;
 function showToast(n){
   toastId = n.id;
   var m = $('toastMsg'), q = document.createElement('bdi'); q.textContent = shortQuote(n);
-  m.textContent = 'Note deleted: '; m.append('“', q, '”');
-  $('toastUndo').title = 'Bring the note back (' + (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'Z)';
+  m.textContent = T('Note deleted: '); m.append(UIL === 'he' ? '"' : '“', q, UIL === 'he' ? '"' : '”');
+  $('toastUndo').title = T('Bring the note back ({k}Z)', {k:/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'});
   $('toast').hidden = false;
   clearTimeout(toastT); toastT = setTimeout(hideToast, 10000);
 }
@@ -1234,14 +1508,14 @@ function renderTrash(){
   t.forEach(function(e){
     var n = e.note, li = document.createElement('li'); li.className = 'ni'; li.dataset.id = n.id;
     var h = document.createElement('div'); h.className = 'nh';
-    var k = document.createElement('span'); k.className = 'kind'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; h.appendChild(k);
-    var d = new Date(e.deletedAt), when = isNaN(d) ? '' : (d.toDateString() === new Date().toDateString() ? hhmm(e.deletedAt) : d.toLocaleDateString());
-    h.appendChild(document.createTextNode('· deleted ' + when + (n.status === 'detached' ? ' · its words are gone – reattach after restoring' : '')));
+    var k = document.createElement('span'); k.className = 'kind'; k.textContent = T(n.kind === 'term' ? 'Term' : 'Passage'); h.appendChild(k);
+    var d = new Date(e.deletedAt), when = isNaN(d) ? '' : (d.toDateString() === new Date().toDateString() ? hhmm(e.deletedAt) : d.toLocaleDateString(loc()));
+    h.appendChild(document.createTextNode(T('· deleted {when}', {when:when}) + (n.status === 'detached' ? T(' · its words are gone – reattach after restoring') : '')));
     li.appendChild(h);
     var q = document.createElement('div'); q.className = 'nq'; q.dir = dir; q.textContent = n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e); li.appendChild(q);
     var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; showBody(b, n.body); li.appendChild(b);
     var a = document.createElement('div'), x = document.createElement('button'); a.className = 'na';
-    x.type = 'button'; x.textContent = 'Restore'; x.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+    x.type = 'button'; x.textContent = T('Restore'); x.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
     x.addEventListener('click', function(){ restoreNote(n.id); }); a.appendChild(x); li.appendChild(a);
     ol.appendChild(li);
   });
@@ -1290,16 +1564,16 @@ function renderHere(){
   if (!list.length || comp){ P.hidden = true; return; }
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   var h = document.createElement('div'); h.className = 'hp-h';
-  h.appendChild(document.createTextNode(list.length === 1 ? 'Note on this word' : list.length + ' notes on this word'));
-  var x = document.createElement('button'); x.type = 'button'; x.className = 'hp-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+  h.appendChild(document.createTextNode(T('{n} notes on this word', {n:list.length})));
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'hp-x'; x.setAttribute('aria-label', T('Close')); x.textContent = '×';
   x.addEventListener('click', function(){ hereIds = []; renderList(); renderHere(); });
   h.appendChild(x); P.appendChild(h);
   list.forEach(function(n){
     var it = document.createElement('div'); it.className = 'hp-it';
-    var k = document.createElement('div'); k.className = 'kind hp-k'; k.style.fontSize = '11px'; k.style.color = 'var(--e-mut)'; k.textContent = n.kind === 'term' ? 'Term' : 'Passage'; it.appendChild(k);
+    var k = document.createElement('div'); k.className = 'kind hp-k'; k.style.fontSize = '11px'; k.style.color = 'var(--e-mut)'; k.textContent = T(n.kind === 'term' ? 'Term' : 'Passage'); it.appendChild(k);
     var q = document.createElement('div'); q.className = 'hp-q'; q.dir = dir; q.textContent = W.source.slice(n.s, n.e).replace(/\s+/g, ' '); it.appendChild(q);
     var b = document.createElement('div'); b.className = 'hp-b'; b.dir = dir; showBody(b, n.body); it.appendChild(b);
-    var e = document.createElement('button'); e.type = 'button'; e.textContent = 'Edit';
+    var e = document.createElement('button'); e.type = 'button'; e.textContent = T('Edit');
     e.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
     e.addEventListener('click', function(){ hereIds = []; openComposer(n.kind, {s:n.s, e:n.e}, n); });
     it.appendChild(e); P.appendChild(it);
@@ -1319,8 +1593,8 @@ function getSel(){
 function onSel(){
   if (comp) return;
   var r = getSel(); $('bTerm').disabled = $('bPass').disabled = !r;
-  if (r){ var w = W.source.slice(r.s, r.e).trim().split(/\s+/).length; $('selInfo').textContent = 'Selected ' + w + ' word' + (w > 1 ? 's' : '') + '. Choose a note type.'; }
-  else $('selInfo').textContent = 'Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.';
+  if (r){ var w = W.source.slice(r.s, r.e).trim().split(/\s+/).length; $('selInfo').textContent = T('Selected {n} words. Choose a note type.', {n:w}); }
+  else $('selInfo').textContent = T('Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.');
 }
 var savedPos = null;
 function setKind(k){
@@ -1340,12 +1614,12 @@ function openComposer(kind, range, note){
   $('composer').hidden = false;
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   $('cQuote').dir = dir; $('cGloss').dir = dir; $('cInterp').dir = dir;
-  $('cQuote').textContent = note && note.status === 'detached' ? note.quote + '  (detached)' : W.source.slice(range.s, range.e);
+  $('cQuote').textContent = note && note.status === 'detached' ? note.quote + T('  (detached)') : W.source.slice(range.s, range.e);
   $('cGloss').value = note && note.kind === 'term' ? note.body : '';
   $('cInterp').value = note && note.kind === 'passage' ? note.body : '';
   setKind(kind); ciBox.reset();
   $('bTerm').disabled = $('bPass').disabled = true;
-  $('selInfo').textContent = note ? 'Editing note.' : 'Writing a new note on the highlighted text.';
+  $('selInfo').textContent = T(note ? 'Editing note.' : 'Writing a new note on the highlighted text.');
   renderMirror(); renderList();
   (kind === 'term' ? $('cGloss') : $('cInterp')).focus({preventScroll:true});
   var pm = mirror.querySelector('.m-pend');
@@ -1373,16 +1647,48 @@ function saveComposer(){
 /* ---------- views ---------- */
 function unresolvedBanner(id){
   var bad = W.notes.filter(function(n){ return n.status !== 'ok'; }).length, b = $(id);
-  b.hidden = !bad; b.textContent = bad ? bad + ' note' + (bad > 1 ? 's need' : ' needs') + ' review in Edit and ' + (bad > 1 ? 'are' : 'is') + ' left out of this preview.' : '';
+  b.hidden = !bad; b.textContent = bad ? T('{n} notes need review in Edit and are left out of this preview.', {n:bad}) : '';
 }
 function refreshRead(){ unresolvedBanner('rBanner'); $('fRead').srcdoc = buildHTML(toPublished(W)); }
+/* Which stanza/paragraph the author is at: the caret's, when the caret is on screen; otherwise the
+   last one that starts above the top of the visible text. Positions come from the mirror, which
+   holds the same text as the text box. */
+function mirrorTop(pos){
+  var w = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT), acc = 0;
+  for (var n; (n = w.nextNode());){
+    if (acc + n.length > pos){ var r = document.createRange(); r.setStart(n, pos - acc); r.setEnd(n, pos - acc + 1); var c = r.getClientRects()[0]; return c ? c.top : null; }
+    acc += n.length;
+  }
+  return null;
+}
+function blockAtView(){
+  var blocks = parseBlocks(W.source), i;
+  if (!blocks.length) return 0;
+  var top = $('srcbar').getBoundingClientRect().bottom, ct = mirrorTop(Math.min(src.selectionStart || 0, Math.max(0, W.source.length - 1)));
+  if (ct != null && ct >= top - 4 && ct < window.innerHeight){
+    var c = src.selectionStart || 0;
+    for (i = blocks.length - 1; i > 0; i--) if (c >= blocks[i].s) return i;
+    return 0;
+  }
+  for (i = blocks.length - 1; i > 0; i--){ var t = mirrorTop(blocks[i].s); if (t != null && t <= top + 24) return i; }
+  return 0;
+}
+var editY = 0, readAt = 0;
+/* once the reader page is in the frame, bring that stanza to its top (only the frame scrolls) */
+$('fRead').addEventListener('load', function(){
+  var d = this.contentDocument, w = this.contentWindow, b = d && d.querySelectorAll('.ae-blk')[readAt];
+  if (b && readAt > 0) w.scrollTo(0, Math.max(0, b.getBoundingClientRect().top + w.scrollY - 24));
+});
 var printMode = 'annotated';
 function refreshPrint(){ unresolvedBanner('pBanner'); $('fPrint').srcdoc = buildHTML(toPublished(W), printMode); }
 function showTab(id){
+  var wasEdit = !$('pEdit').hidden;
+  if (wasEdit && id !== 'pEdit'){ editY = window.scrollY; readAt = blockAtView(); }
   ['pEdit','pRead','pPrint'].forEach(function(p){ $(p).hidden = p !== id; });
   document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.p === id)); });
   if (id === 'pRead') refreshRead(); if (id === 'pPrint') refreshPrint();
-  if (id === 'pEdit'){ autoGrow(); pfBox.grow(); ciBox.grow(); placeSide(); }
+  if (id === 'pEdit'){ autoGrow(); pfBox.grow(); ciBox.grow(); if (!wasEdit) window.scrollTo(0, editY); placeSide(); }
+  else window.scrollTo(0, 0);
 }
 
 /* ---------- work switching ---------- */
@@ -1397,7 +1703,7 @@ function switchTo(id){
   if (comp) closeComposer(true);
   var next = lib.works[id];
   persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; hideToast(); $('bUndo').disabled = true; activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
-  loadIntoUI(); persist(); showTab('pEdit');
+  editY = 0; loadIntoUI(); persist(); showTab('pEdit');
 }
 
 /* ---------- events ---------- */
@@ -1438,8 +1744,10 @@ $('bUndo').addEventListener('click', doUndo);
    Stored as [words](address) in the text itself; typed addresses link by themselves (AE.findLinks, shared with the
    reader). Ctrl+K on Windows/Linux, Cmd+K on Mac (either works anywhere), or the Link… buttons. The poem text never links. */
 var LINK_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
-document.querySelectorAll('.lnhint').forEach(function(h){ h.textContent = 'To link words: select them, then Link… or ' + LINK_KEY + '. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.'; });
-$('pfLink').title = $('cLink').title = 'Add, change or remove a link (' + LINK_KEY + ')';
+function linkHints(){
+  document.querySelectorAll('.lnhint').forEach(function(h){ h.textContent = T('To link words: select them, then Link… or {k}. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.', {k:LINK_KEY}); });
+  $('pfLink').title = $('cLink').title = T('Add, change or remove a link ({k})', {k:LINK_KEY});
+}
 /* note lists show linked words underlined (address on hover) instead of the raw [words](address) */
 function showBody(box, text){
   box.textContent = ''; var at = 0;
@@ -1473,26 +1781,26 @@ function openLink(f){
   if (hit){ s = hit.s; e = hit.e; }
   else { while (s < e && /\s/.test(v[s])) s++; while (e > s && /\s/.test(v[e - 1])) e--; }
   var words = hit ? (hit.bare ? '' : hit.text) : v.slice(s, e).replace(/\s*\n\s*/g, ' ');
-  var d = $('dlg'), B = $('dB'), A = $('dA'); $('dT').textContent = hit ? 'Edit link' : 'Add link'; B.textContent = ''; A.textContent = '';
+  var d = $('dlg'), B = $('dB'), A = $('dA'); $('dT').textContent = T(hit ? 'Edit link' : 'Add link'); B.textContent = ''; A.textContent = '';
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   var tIn = Object.assign(document.createElement('input'), {id:'lnText', value:words, dir:dir});
   var uIn = Object.assign(document.createElement('input'), {id:'lnUrl', value:hit ? hit.url : '', dir:'ltr', placeholder:'https://…', type:'text', spellcheck:false});
   var err = Object.assign(document.createElement('p'), {id:'lnErr'}); err.hidden = true;
-  [['Words shown', tIn], ['Address', uIn]].forEach(function(x){ var l = document.createElement('label'); l.className = 'lnf'; l.append(x[0], x[1]); B.appendChild(l); });
+  [[T('Words shown'), tIn], [T('Address'), uIn]].forEach(function(x){ var l = document.createElement('label'); l.className = 'lnf'; l.append(x[0], x[1]); B.appendChild(l); });
   B.appendChild(err);
   var done = false;
   function fin(str){ done = true; d.close(); putText(f, s, e, str); }
   function save(){
     var u = normUrl(uIn.value);
-    if (!u){ err.textContent = uIn.value.trim() ? 'That is not a web address. Use one like https://example.org or an email address.' : 'Type or paste the address.'; err.hidden = false; uIn.focus(); return; }
+    if (!u){ err.textContent = T(uIn.value.trim() ? 'That is not a web address. Use one like https://example.org or an email address.' : 'Type or paste the address.'); err.hidden = false; uIn.focus(); return; }
     var w = tIn.value.replace(/\s+/g, ' ').trim().replace(/\[/g, '(').replace(/\]/g, ')');
     if (!w || w === u) fin(/^https?:/i.test(u) ? u : '[' + u.replace(/^mailto:/i, '') + '](' + u + ')');
     else fin('[' + w + '](' + u + ')');
   }
   function btn(label, fn, pri){ var x = document.createElement('button'); x.type = 'button'; x.className = 'ebtn' + (pri ? ' pri' : ''); x.textContent = label; x.addEventListener('click', fn); A.appendChild(x); }
-  btn('Save link', save, true);
-  if (hit && !hit.bare) btn('Remove link', function(){ fin(hit.text); });
-  btn('Cancel', function(){ d.close(); });
+  btn(T('Save link'), save, true);
+  if (hit && !hit.bare) btn(T('Remove link'), function(){ fin(hit.text); });
+  btn(T('Cancel'), function(){ d.close(); });
   [tIn, uIn].forEach(function(x){ x.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); save(); } }); });
   d.addEventListener('close', function back(){ d.removeEventListener('close', back); if (!done){ f.focus({preventScroll:true}); f.setSelectionRange(a, b); } });
   d.showModal();
@@ -1521,9 +1829,9 @@ $('toastUndo').addEventListener('click', function(){ if (toastId) restoreNote(to
 $('toastX').addEventListener('click', hideToast);
 $('trashEmpty').addEventListener('click', function(){
   var c = trashOf(W).length;
-  dialog('Delete ' + c + ' deleted note' + (c > 1 ? 's' : '') + ' for good?',
-    ['They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.'],
-    [{label:'Cancel'}, {label:'Delete for good', pri:true, fn:function(){ pushUndo(); W.trash = []; changed(); }}]);
+  dialog(T('Delete {n} deleted notes for good?', {n:c}),
+    [T('They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.')],
+    [{label:T('Cancel')}, {label:T('Delete for good'), pri:true, fn:function(){ pushUndo(); W.trash = []; changed(); }}]);
 });
 document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.p); }); });
 $('wSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
@@ -1565,30 +1873,30 @@ function openText(text, handle, fname){
       lib.works[w.id] = w; switchTo(w.id);
       if (old){ undo.push(snap(old)); $('bUndo').disabled = false; }
       var bad = w.notes.filter(function(n){ return n.status !== 'ok'; }).length;
-      if (bad) dialog('Some notes need attention', [bad + ' note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.'], [{label:'OK', pri:true}]);
+      if (bad) dialog(T('Some notes need attention'), [T('{n} note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.', {n:bad})], [{label:T('OK'), pri:true}]);
     };
     if (ex && ex.dirtyFile && (ex.modified || '') > (w.modified || '')){
-      dialog('“' + (ex.title || 'Untitled') + '” has newer changes in this browser', [
-        'This browser holds changes to this work that are newer than the file and were never saved to a file.',
-        'Browser version: last changed ' + when(ex.modified) + '. File: last changed ' + when(w.modified) + '.',
-        'Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.'
-      ], [{label:'Use the file', fn:function(){ take(ex); }},
-          {label:'Keep the browser version', pri:true, fn:function(){ if (W.id !== ex.id) switchTo(ex.id); }}]);
+      dialog(T('“{t}” has newer changes in this browser', {t:ex.title || T('Untitled')}), [
+        T('This browser holds changes to this work that are newer than the file and were never saved to a file.'),
+        T('Browser version: last changed {a}. File: last changed {b}.', {a:when(ex.modified), b:when(w.modified)}),
+        T('Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.')
+      ], [{label:T('Use the file'), fn:function(){ take(ex); }},
+          {label:T('Keep the browser version'), pri:true, fn:function(){ if (W.id !== ex.id) switchTo(ex.id); }}]);
       return;
     }
     take(null);
-  } catch(err){ dialog('Could not open file', [String(err.message || err)], [{label:'OK', pri:true}]); }
+  } catch(err){ dialog(T('Could not open file'), [String(err.message || err)], [{label:T('OK'), pri:true}]); }
 }
 $('bOpen').addEventListener('click', function(){
   if (FS){
-    var opts = {types:[{description:'Editable work', accept:{'application/json':['.json']}}]};
+    var opts = {types:[{description:T('Editable work'), accept:{'application/json':['.json']}}]};
     if (lastDir) opts.startIn = lastDir;
     window.showOpenFilePicker(opts).then(function(hs){
       var h = hs[0]; return h.getFile().then(function(f){ return f.text(); }).then(function(t){ openText(t, h); });
     }).catch(function(err){
       /* The picker was refused after the click: a new click is needed to show the plain file chooser. */
-      if (pickerRefused(err)){ FS = false; dialog('Open file', ['Choose the .edition.json file to open.'], [{label:'Cancel'}, {label:'Choose file…', pri:true, fn:function(){ $('fileIn').value = ''; $('fileIn').click(); }}]); return; }
-      if (err && err.name !== 'AbortError') dialog('Could not open file', [String(err.message || err)], [{label:'OK', pri:true}]);
+      if (pickerRefused(err)){ FS = false; dialog(T('Open file'), [T('Choose the .edition.json file to open.')], [{label:T('Cancel')}, {label:T('Choose file…'), pri:true, fn:function(){ $('fileIn').value = ''; $('fileIn').click(); }}]); return; }
+      if (err && err.name !== 'AbortError') dialog(T('Could not open file'), [String(err.message || err)], [{label:T('OK'), pri:true}]);
     });
     return;
   }
@@ -1607,14 +1915,14 @@ $('bExport').addEventListener('click', function(){
   var bad = W.notes.filter(function(n){ return n.status !== 'ok'; });
   if (!bad.length){ doExport(); return; }
   var ul = document.createElement('ul');
-  bad.forEach(function(n){ var li = document.createElement('li'); li.dir = W.lang === 'he' ? 'rtl' : 'ltr'; li.textContent = (n.status === 'review' ? '[wording changed] ' : '[detached] ') + n.quote; ul.appendChild(li); });
-  dialog(bad.length + ' unresolved note' + (bad.length > 1 ? 's' : ''), ['These notes are not attached to confirmed text:', ul, 'Resolve them in Edit, or export now and leave them out of the published page. They stay in your editable work either way.'],
-    [{label:'Go back and resolve'}, {label:'Export without them', pri:true, fn:doExport}]);
+  bad.forEach(function(n){ var li = document.createElement('li'); li.dir = W.lang === 'he' ? 'rtl' : 'ltr'; li.textContent = T(n.status === 'review' ? '[wording changed] ' : '[detached] ') + n.quote; ul.appendChild(li); });
+  dialog(T('{n} unresolved notes', {n:bad.length}), [T('These notes are not attached to confirmed text:'), ul, T('Resolve them in Edit, or export now and leave them out of the published page. They stay in your editable work either way.')],
+    [{label:T('Go back and resolve')}, {label:T('Export without them'), pri:true, fn:doExport}]);
 });
 window.addEventListener('beforeunload', persist);
 
 /* ---------- works kept in this browser ---------- */
-function fmtKB(chars){ var kb = chars / 1000; return (kb < 10 ? kb.toFixed(1) : String(Math.round(kb))) + ' KB'; }
+function fmtKB(chars){ var kb = chars / 1000, t = (kb < 10 ? kb.toFixed(1) : String(Math.round(kb))) + ' KB'; return UIL === 'he' ? '\u2066' + t + '\u2069' : t; }
 function workList(){ return Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }); }
 function removeWorks(ids){
   if (comp) closeComposer(true);
@@ -1628,42 +1936,42 @@ function removeWorks(ids){
   } else { renderWorkSel(); persist(); }
 }
 function confirmDelete(title, lines, label, fn){
-  dialog(title, lines, [{label:'Cancel', fn:manageWorks}, {label:label, pri:true, fn:fn}]);
+  dialog(title, lines, [{label:T('Cancel'), fn:manageWorks}, {label:label, pri:true, fn:fn}]);
 }
 function manageWorks(){
   if (W) persist();
   var works = workList(), ul = document.createElement('ul'); ul.className = 'works';
   works.forEach(function(w){
     var li = document.createElement('li'), t = document.createElement('span'), m = document.createElement('span'), b = document.createElement('button');
-    t.className = 'wt'; t.textContent = w.title || 'Untitled'; t.dir = 'auto';
-    m.className = 'wm' + (w.dirtyFile ? ' warn' : ''); m.textContent = (w.id === W.id ? 'open · ' : '') + fmtKB(JSON.stringify(w).length) + (w.dirtyFile ? ' · not saved to a file' : '');
-    b.type = 'button'; b.textContent = 'Delete';
+    t.className = 'wt'; t.textContent = w.title || T('Untitled'); t.dir = 'auto';
+    m.className = 'wm' + (w.dirtyFile ? ' warn' : ''); m.textContent = (w.id === W.id ? T('open · ') : '') + fmtKB(JSON.stringify(w).length) + (w.dirtyFile ? T(' · not saved to a file') : '');
+    b.type = 'button'; b.textContent = T('Delete');
     b.addEventListener('click', function(){
       $('dlg').close();
-      confirmDelete('Delete “' + (w.title || 'Untitled') + '”?',
-        [w.dirtyFile ? 'Its latest version was never saved to a file. Deleting it here loses it for good.' : 'It is removed from this browser only. Your saved file is not touched.'],
-        'Delete for good', function(){ removeWorks([w.id]); manageWorks(); });
+      confirmDelete(T('Delete “{t}”?', {t:w.title || T('Untitled')}),
+        [T(w.dirtyFile ? 'Its latest version was never saved to a file. Deleting it here loses it for good.' : 'It is removed from this browser only. Your saved file is not touched.')],
+        T('Delete for good'), function(){ removeWorks([w.id]); manageWorks(); });
     });
     li.append(t, m, b); ul.appendChild(li);
   });
   var unsaved = works.filter(function(w){ return w.dirtyFile; }).length;
-  dialog('Works saved in this browser', [
-    'These works are kept only in this browser, on this computer, for this address. The editor file itself holds none of them: sending or uploading annotated-edition-editor.html shares only the built-in sample. Exported pages hold only their own work.',
+  dialog(T('Works saved in this browser'), [
+    T('These works are kept only in this browser, on this computer, for this address. The editor file itself holds none of them: sending or uploading annotated-edition-editor.html shares only the built-in sample. Exported pages hold only their own work.'),
     ul,
-    'Using ' + fmtKB(libSize()) + ' of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes; deleted notes stay in each work\'s Recently deleted list.'
-  ], [].concat(dupGroups(true).length ? [{label:'Merge duplicate copies…', fn:function(){ mergeDialog(dupGroups(true)); }}] : [],
-    readBackup().length ? [{label:'Restore ' + readBackup().length + ' removed cop' + (readBackup().length > 1 ? 'ies' : 'y'), fn:restoreRemoved},
-      {label:'Forget removed copies…', fn:function(){
-        confirmDelete('Forget the removed copies?', ['The backup of ' + readBackup().length + ' cop' + (readBackup().length > 1 ? 'ies' : 'y') + ' removed by a merge is deleted for good, to free space.'],
-          'Forget them', function(){ try { localStorage.removeItem(BAK_KEY); } catch(e){} manageWorks(); });
+    T('Using {kb} of about 5 MB that the browser allows (a typical poem with notes takes 5–50 KB). Undo history is kept in memory only and is gone when the page closes; deleted notes stay in each work\'s Recently deleted list.', {kb:fmtKB(libSize())})
+  ], [].concat(dupGroups(true).length ? [{label:T('Merge duplicate copies…'), fn:function(){ mergeDialog(dupGroups(true)); }}] : [],
+    readBackup().length ? [{label:T('Restore {n} removed copies', {n:readBackup().length}), fn:restoreRemoved},
+      {label:T('Forget removed copies…'), fn:function(){
+        confirmDelete(T('Forget the removed copies?'), [T('The backup of {n} copies removed by a merge is deleted for good, to free space.', {n:readBackup().length})],
+          T('Forget them'), function(){ try { localStorage.removeItem(BAK_KEY); } catch(e){} manageWorks(); });
       }}] : [], [
-    {label:'Delete all…', fn:function(){
-      confirmDelete('Delete all ' + works.length + ' works from this browser?',
-        [unsaved ? unsaved + ' of them ' + (unsaved > 1 ? 'have' : 'has') + ' changes never saved to a file and will be lost for good.' : 'All of them have been saved to files; the files are not touched.',
-         'The editor then starts again with only the sample.'],
-        'Delete all for good', function(){ removeWorks(Object.keys(lib.works)); });
+    {label:T('Delete all…'), fn:function(){
+      confirmDelete(T('Delete all {n} works from this browser?', {n:works.length}),
+        [unsaved ? T('{n} of them have changes never saved to a file and will be lost for good.', {n:unsaved}) : T('All of them have been saved to files; the files are not touched.'),
+         T('The editor then starts again with only the sample.')],
+        T('Delete all for good'), function(){ removeWorks(Object.keys(lib.works)); });
     }},
-    {label:'Close', pri:true}
+    {label:T('Close'), pri:true}
   ]));
 }
 $('bData').addEventListener('click', manageWorks);
@@ -1677,7 +1985,7 @@ $('bData').addEventListener('click', manageWorks);
 var BAK_KEY = LIB_KEY + '.removed';
 function baseTitle(t){ return String(t || '').replace(/(\s*\(from file\))+\s*$/, ''); }
 function titleKey(t){ return baseTitle(t).normalize('NFC').replace(/\s+/g, ' ').trim(); }
-function when(iso){ if (!iso) return 'unknown'; var d = new Date(iso); return isNaN(d) ? 'unknown' : d.toLocaleString([], {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+function when(iso){ if (!iso) return T('unknown'); var d = new Date(iso); return isNaN(d) ? T('unknown') : d.toLocaleString(loc(), {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
 function readBackup(){ try { var b = JSON.parse(localStorage.getItem(BAK_KEY) || '[]'); return Array.isArray(b) ? b : []; } catch(e){ return []; } }
 function groupSig(g){ return g.map(function(w){ return w.id; }).sort().join(' '); }
 function dupGroups(all){
@@ -1698,21 +2006,21 @@ function mergeDialog(groups){
       l.style.cssText = 'display:flex;gap:8px;align-items:baseline;padding:3px 0;';
       r.type = 'radio'; r.name = 'g' + gi; r.value = value; r.checked = checked;
       var t1 = document.createElement('div'); t1.dir = 'auto'; t1.style.fontWeight = '600'; t1.textContent = title; t.appendChild(t1);
-      if (meta){ var t2 = document.createElement('div'); t2.dir = 'ltr'; t2.style.cssText = 'color:var(--e-mut);font-size:13px;'; t2.textContent = meta; t.appendChild(t2); }
+      if (meta){ var t2 = document.createElement('div'); t2.dir = UIL === 'he' ? 'rtl' : 'ltr'; t2.style.cssText = 'color:var(--e-mut);font-size:13px;'; t2.textContent = meta; t.appendChild(t2); }
       l.append(r, t); fs.appendChild(l);
     }
     g.forEach(function(w, i){
-      row(w.id, w.title || 'Untitled', (i === 0 ? 'Newest · ' : '') + 'last changed ' + when(w.modified) + ' · ' + w.notes.length + ' note' + (w.notes.length === 1 ? '' : 's') + ' · ' +
-        (w.source || '').length + ' characters · ' + (w.dirtyFile ? 'not saved to a file' : 'saved to a file'), i === 0);
+      row(w.id, w.title || T('Untitled'), (i === 0 ? T('Newest · ') : '') + T('last changed {w}', {w:when(w.modified)}) + ' · ' + T('{n} notes', {n:w.notes.length}) + ' · ' +
+        T('{n} characters', {n:(w.source || '').length}) + ' · ' + T(w.dirtyFile ? 'not saved to a file' : 'saved to a file'), i === 0);
     });
-    row('', 'Keep all of them: they are different works', '', false);
+    row('', T('Keep all of them: they are different works'), '', false);
     box.appendChild(fs);
   });
-  dialog('Duplicate copies of the same work', [
-    'Earlier versions of the editor sometimes opened a file as an extra copy, “… (from file)”. These works look like copies of each other. Choose the copy to keep for each; the newest is chosen for you.',
+  dialog(T('Duplicate copies of the same work'), [
+    T('Earlier versions of the editor sometimes opened a file as an extra copy, “… (from file)”. These works look like copies of each other. Choose the copy to keep for each; the newest is chosen for you.'),
     box,
-    'The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.'
-  ], [{label:'Not now'}, {label:'Keep the chosen copies', pri:true, fn:function(){
+    T('The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.')
+  ], [{label:T('Not now')}, {label:T('Keep the chosen copies'), pri:true, fn:function(){
     var plan = [], apart = [];
     groups.forEach(function(g, gi){
       var c = box.querySelector('input[name="g' + gi + '"]:checked'), keep = c ? c.value : g[0].id;
@@ -1749,13 +2057,13 @@ function doMerge(plan, apart){
     if (removed.length) localStorage.setItem(BAK_KEY, JSON.stringify(removed.concat(readBackup())));
     writeLib(s);
   } catch(e){
-    dialog('Could not merge', ['There is not enough room in this browser to keep a backup of the removed copies, so nothing was removed. Save the works to files, delete ones you no longer need in Manage works, then try again.'], [{label:'OK', pri:true}]);
+    dialog(T('Could not merge'), [T('There is not enough room in this browser to keep a backup of the removed copies, so nothing was removed. Save the works to files, delete ones you no longer need in Manage works, then try again.')], [{label:T('OK'), pri:true}]);
     return;
   }
   reopenCurrent(kept);
   if (!removed.length) return;
-  dialog('Merged', [removed.length + ' cop' + (removed.length > 1 ? 'ies were' : 'y was') + ' removed from the work menu and kept in a backup in this browser. Manage works can restore them later.'],
-    [{label:'Undo', fn:function(){
+  dialog(T('Merged'), [T('{n} copies were removed from the work menu and kept in a backup in this browser. Manage works can restore them later.', {n:removed.length})],
+    [{label:T('Undo'), fn:function(){
       var ids = removed.map(function(w){ return w.id; });
       try {
         writeLib(JSON.parse(before));
@@ -1763,14 +2071,14 @@ function doMerge(plan, apart){
         if (!readBackup().length) localStorage.removeItem(BAK_KEY);
       } catch(e){}
       reopenCurrent(kept);
-    }}, {label:'OK', pri:true}]);
+    }}, {label:T('OK'), pri:true}]);
 }
 function restoreRemoved(){
   var b = readBackup(), s = readStored() || {works:{}, current:null}, back = [];
   b.forEach(function(w){ if (!s.works[w.id]){ s.works[w.id] = w; back.push(w.id); } });
   Object.keys(s.works).forEach(function(k){ var w = s.works[k]; if (w.aliases) w.aliases = w.aliases.filter(function(x){ return back.indexOf(x) < 0; }); });
   s.keepApart = [];
-  try { writeLib(s); localStorage.removeItem(BAK_KEY); } catch(e){ dialog('Could not restore', ['There is not enough room in this browser. Free space in Manage works and try again.'], [{label:'OK', pri:true}]); return; }
+  try { writeLib(s); localStorage.removeItem(BAK_KEY); } catch(e){ dialog(T('Could not restore'), [T('There is not enough room in this browser. Free space in Manage works and try again.')], [{label:T('OK'), pri:true}]); return; }
   reopenCurrent();
 }
 
@@ -1780,10 +2088,10 @@ window.addEventListener('storage', function(e){
   if (e.key !== LIB_KEY && e.key !== null) return;
   var s = readStored() || {works:{}, current:null}, mine = s.works[W.id];
   if (!mine){
-    lib = s; var gone = W.title || 'Untitled', rest = workList();
+    lib = s; var gone = W.title || T('Untitled'), rest = workList();
     if (!rest.length){ var sw = sampleWork(); lib.works[sw.id] = sw; rest = [sw]; }
     W = null; switchTo(rest[0].id);
-    if (!$('dlg').open) dialog('Work deleted in another tab', ['“' + gone + '” was deleted in another tab or window, so this tab moved to another work.'], [{label:'OK', pri:true}]);
+    if (!$('dlg').open) dialog(T('Work deleted in another tab'), [T('“{t}” was deleted in another tab or window, so this tab moved to another work.', {t:gone})], [{label:T('OK'), pri:true}]);
     return;
   }
   if ((mine.modified || '') > (W.modified || '')){
@@ -1797,20 +2105,22 @@ window.addEventListener('storage', function(e){
    The notes column is position:fixed so it stays beside the text while the page scrolls. Its
    place comes from its (empty) grid column and the toolbar's real height, which grows when the
    toolbar wraps on a narrower window. */
-var bar = document.querySelector('.bar'), side = document.querySelector('.side'), sidein = document.querySelector('.sidein'), placeQ = 0;
+var bar = document.querySelector('.bar'), barA = document.querySelector('.bar-a'), side = document.querySelector('.side'), sidein = document.querySelector('.sidein'), placeQ = 0;
 function placeSide(){
   placeQ = 0;
-  var bh = bar.offsetHeight;
+  var bh = pinnedH();
   document.documentElement.style.setProperty('--barH', bh + 'px');
   if (getComputedStyle(sidein).position !== 'fixed' || $('pEdit').hidden){ sidein.style.top = sidein.style.left = sidein.style.width = ''; return; }
   var r = side.getBoundingClientRect();
   sidein.style.left = r.left + 'px'; sidein.style.width = r.width + 'px';
   sidein.style.top = Math.max(bh + 10, r.top) + 'px';
 }
+/* height of the part of the top bar that stays pinned (on a phone only the view buttons' row) */
+function pinnedH(){ return getComputedStyle(bar).display === 'contents' ? barA.offsetHeight : bar.offsetHeight; }
 function queuePlace(){ if (!placeQ) placeQ = requestAnimationFrame(placeSide); }
 window.addEventListener('resize', placeSide);
 window.addEventListener('scroll', queuePlace, {passive:true});
-if (window.ResizeObserver) new ResizeObserver(queuePlace).observe(bar);
+if (window.ResizeObserver){ var ro = new ResizeObserver(queuePlace); ro.observe(bar); ro.observe(barA); }
 
 /* ---------- sample work (written by Claude, an AI, for this tool; labelled as such) ---------- */
 function sampleWork(){
@@ -1846,7 +2156,23 @@ function sampleWork(){
   return w;
 }
 
+/* ---------- interface language switch ---------- */
+function relabel(){
+  applyUiLang(); linkHints(); fullLabel();
+  if (!W) return;
+  renderStatus(); renderList(); renderWorkSel(); renderHere();
+  if (comp) $('selInfo').textContent = T(comp.note ? 'Editing note.' : 'Writing a new note on the highlighted text.'); else onSel();
+  if (!$('pRead').hidden) unresolvedBanner('rBanner'); if (!$('pPrint').hidden) unresolvedBanner('pBanner');
+  placeSide();
+}
+$('bUiLang').addEventListener('click', function(){
+  UIL = UIL === 'he' ? 'en' : 'he';
+  try { localStorage.setItem(UI_KEY, UIL); } catch(e){}
+  relabel();
+});
+
 /* ---------- boot ---------- */
+relabel();
 loadLib();
 if (!lib.current || !lib.works[lib.current]){
   var first = Object.keys(lib.works)[0];
