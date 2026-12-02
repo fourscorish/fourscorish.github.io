@@ -288,6 +288,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <button id="bSave" type="button" title="Save the editable work (.edition.json)">Save</button>
   <button id="bSaveAs" type="button">Save as…</button>
   <button id="bExport" type="button">Export HTML</button>
+  <button id="bPublish" type="button" hidden title="Put this work's page and its .edition.json on your website (GitHub Pages)">Publish online…</button>
   <button id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)">Undo</button>
   <span id="status" aria-live="polite"></span>
   <button id="bUiLang" type="button"></button>
@@ -867,6 +868,54 @@ var HE = {
 "Save the editable work (.edition.json)": "שמירת העבודה לעריכה כקובץ ‎.edition.json",
 "Save as…": "שמירה בשם…",
 "Export HTML": "ייצוא HTML",
+"Publish online…": "פרסום באתר…",
+"Publishing…": "מפרסם…",
+"Put this work's page and its .edition.json on your website (GitHub Pages)": "העלאת הדף של העבודה הזאת ושל קובץ ‎.edition.json שלה לאתר שלך",
+"Could not reach GitHub. Check the internet connection and try again.": "אין קשר ל-GitHub. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.",
+"GitHub did not accept the key. It may have expired or been deleted. Create a new key and enter it in Settings.": "GitHub לא קיבל את המפתח. ייתכן שפג תוקפו או שנמחק. יש ליצור מפתח חדש ולהזין אותו בהגדרות.",
+"The key cannot write to {repo}. Check the repository name, and that the key has Contents: Read and write on it.": "המפתח לא יכול לכתוב אל {repo}. כדאי לבדוק את שם המאגר, ושלמפתח יש עליו הרשאת Contents: Read and write.",
+"GitHub answered: {m}": "תשובת GitHub: {m}",
+"Settings…": "הגדרות…",
+"Try again": "ניסיון נוסף",
+"Not published": "הפרסום לא בוצע",
+"(kept; type a new key to replace it)": "(שמור; להחלפה יש להקליד מפתח חדש)",
+"Create a key on GitHub": "יצירת מפתח ב-GitHub",
+"Open the link below while signed in to GitHub.": "לפתוח את הקישור שלמטה, כשאתם מחוברים ל-GitHub.",
+"Name the key, pick an expiry, under Repository access choose Only select repositories and pick your site repository.": "לתת למפתח שם ולבחור תוקף. תחת Repository access לבחור Only select repositories ואת המאגר של האתר.",
+"Under Permissions → Repository permissions, set Contents to Read and write. Generate the key and copy it.": "תחת Permissions ← Repository permissions לקבוע את Contents ל-Read and write. ליצור את המפתח (Generate) ולהעתיק אותו.",
+"Paste it below. It stays in this browser only; on another computer or browser, set it up again there.": "להדביק אותו למטה. הוא נשמר רק בדפדפן הזה; במחשב או בדפדפן אחר צריך להגדיר אותו שוב.",
+"Remove from this browser": "מחיקה מהדפדפן הזה",
+"Check and save": "בדיקה ושמירה",
+"The repository is written as owner/name, e.g. user/user.github.io.": "שם המאגר נכתב בצורה בעלים/שם, למשל user/user.github.io.",
+"The folder may hold only Latin letters, digits, - _ . and /.": "שם התיקייה יכול לכלול רק אותיות לטיניות, ספרות, ‎- _ . /‎.",
+"Paste the key.": "יש להדביק את המפתח.",
+"Not saved": "לא נשמר",
+"This browser does not allow saving settings here (private window?).": "הדפדפן הזה לא מאפשר לשמור כאן הגדרות (אולי חלון פרטי?).",
+"Ready to publish": "מוכן לפרסום",
+"Publish online… in the top bar now puts the open work in {url}.": "מעכשיו הכפתור „פרסום באתר…” בסרגל העליון מעלה את העבודה הפתוחה אל {url}.",
+"The key can read {repo} but not write to it. Set Contents to Read and write.": "המפתח יכול לקרוא את {repo} אבל לא לכתוב בו. יש לקבוע את Contents ל-Read and write.",
+"GitHub did not accept the key. Check that it was copied whole.": "GitHub לא קיבל את המפתח. כדאי לבדוק שהועתק במלואו.",
+"GitHub found no repository {repo} that this key may use. Check the name, and that the key lists this repository.": "ב-GitHub אין מאגר {repo} שהמפתח הזה רשאי להשתמש בו. כדאי לבדוק את השם, ושהמאגר נבחר בהגדרות המפתח.",
+"Publish online: setup": "פרסום באתר: הגדרה",
+"The editor can put your pages straight on a GitHub Pages website. It needs the repository, the folder for pages, and a key that lets it write there.": "העורך יכול להעלות את הדפים שלך ישר לאתר ב-GitHub Pages. לשם כך דרושים שם המאגר, התיקייה לדפים ומפתח שמאפשר לכתוב בו.",
+"Repository (owner/name)": "מאגר (בעלים/שם)",
+"Folder for pages (empty = top level)": "תיקייה לדפים (ריק = התיקייה הראשית)",
+"Key": "מפתח",
+"These notes are not attached to confirmed text and are left out of the published page. They stay in your editable work.": "ההערות האלה אינן מחוברות לטקסט מאושר ולא ייכללו בדף שיפורסם. הן נשארות בעבודה שלך לעריכה.",
+"Publish without them": "פרסום בלעדיהן",
+"Latin lowercase letters, digits and hyphens only, e.g. lel-hanaya.": "אותיות לטיניות קטנות, ספרות ומקפים בלבד, למשל lel-hanaya.",
+"Publish “{t}”": "פרסום „{t}”",
+"Web address name of this page. The same name replaces the page that is there; a new name makes a new page.": "השם של הדף בכתובת האינטרנט. אותו שם מחליף את הדף שכבר נמצא שם; שם חדש יוצר דף חדש.",
+"Page name": "שם הדף",
+"Publish": "פרסום",
+"That address now shows another work: “{a}”. Publishing replaces it with “{b}”.": "בכתובת הזאת מופיעה עכשיו עבודה אחרת: „{a}”. הפרסום יחליף אותה ב„{b}”.",
+"The page online has {a} notes; this version has {b}. Publishing removes the difference from the website.": "בדף שבאתר יש {a} הערות; בגרסה הזאת יש {b}. הפרסום יסיר את ההפרש מהאתר.",
+"Replace the page online?": "להחליף את הדף שבאתר?",
+"Publish anyway": "לפרסם בכל זאת",
+"“{t}” is on the website. GitHub shows the new version within a minute or two; a reload may be needed.": "„{t}” נמצא באתר. GitHub מציג את הגרסה החדשה תוך דקה או שתיים; ייתכן שיהיה צורך לרענן את הדף.",
+"The page is published, but its .edition.json was not (GitHub answered {s}). Publish again to retry.": "הדף פורסם, אבל קובץ ‎.edition.json שלו לא (GitHub ענה {s}). אפשר לפרסם שוב כדי לנסות שוב.",
+"Save the work to its file too, so the file remembers this page name.": "כדאי לשמור את העבודה גם לקובץ, כדי שהקובץ יזכור את שם הדף.",
+"Published": "פורסם",
 "Undo": "ביטול פעולה",
 "Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)": "ביטול הפעולה האחרונה (Ctrl/⌘+Z מחוץ לתיבת הטקסט, ובתוכה מיד אחרי מחיקת הערה)",
 "Dismiss": "סגירה",
@@ -1072,7 +1121,7 @@ function T(k, v){
 }
 /* Static words in the page: each text node and title / aria-label / placeholder keeps its English
    original and shows T() of it. Places filled by code, and the author's own text, are skipped. */
-var I18N_SKIP = '#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,script,style,iframe';
+var I18N_SKIP = '#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,#bPublish,script,style,iframe';
 var orig = new WeakMap();
 function applyStatic(){
   var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1098,6 +1147,7 @@ function applyUiLang(){
   var b = $('bUiLang'); b.textContent = UIL === 'he' ? 'English' : 'עברית'; b.lang = UIL === 'he' ? 'en' : 'he';
   b.title = UIL === 'he' ? T('Switch the editor to English') : 'Show the editor in Hebrew';
   $('bHelp').href = DOCS_URL + (UIL === 'he' ? 'he/' : '');
+  pubBusy($('bPublish').disabled);
 }
 function loc(){ return UIL === 'he' ? 'he-IL' : []; }   /* dates and times follow the interface language */
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -1235,7 +1285,7 @@ function toFile(w){
   var fb = blocks.map(function(b, i){ return {id:w.blockIds[i], sep:b.sep, text:b.text}; });
   return {
     format:FORMAT, version:VERSION, savedAt:now(),
-    work:{id:w.id, title:w.title, author:w.author, preface:w.preface, lang:w.lang, form:w.form, openView:w.openView, created:w.created, modified:w.modified},
+    work:{id:w.id, title:w.title, author:w.author, preface:w.preface, lang:w.lang, form:w.form, openView:w.openView, slug:w.slug || undefined, created:w.created, modified:w.modified},
     blocks:fb, tail:w.source.slice(last),
     annotations:w.notes.map(noteOut),
     deleted:trashOf(w).map(function(t){
@@ -1265,6 +1315,7 @@ function fromFile(o){
   /* IDs end up as object keys and HTML attributes: accept only plain, unique ones from a file */
   var okId = function(x){ return typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x) && !(x in Object.prototype); }, seenN = {};
   if (!okId(w.id)) w.id = uid('w');
+  if (SLUG_OK.test(wk.slug || '')) w.slug = wk.slug;
   w.lang = wk.lang === 'en' ? 'en' : 'he'; w.form = wk.form === 'prose' ? 'prose' : 'verse'; w.openView = wk.openView === 'clean' ? 'clean' : 'annotated';
   w.source = s;
   w.blockIds = o.blocks.map(function(b){ return String(b.id); }); ensureBlockIds(w);
@@ -1974,6 +2025,149 @@ $('bExport').addEventListener('click', function(){
 });
 window.addEventListener('beforeunload', persist);
 
+/* ---------- publish online (GitHub Pages) ----------
+   Optional. Writes the exported page and the .edition.json into a GitHub repository through GitHub's
+   API, with a key the author creates once. Settings and key stay in this browser under their own
+   storage entry: never part of a work, a saved file or an exported page. Set up via #publish-setup. */
+var PUB_KEY = 'annotated-edition.publish', GH_API = 'https://api.github.com/repos/';
+var SLUG_OK = /^[a-z0-9][a-z0-9-]{0,79}$/, REPO_OK = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, FOLDER_OK = /^([A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*)?$/;
+function pubCfg(){ try { var c = JSON.parse(localStorage.getItem(PUB_KEY) || 'null'); return c && REPO_OK.test(c.repo) && c.token ? c : null; } catch(e){ return null; } }
+function pubShow(){ $('bPublish').hidden = !pubCfg(); }
+function pagesURL(c, slug){
+  var p = c.repo.split('/'), o = p[0].toLowerCase();
+  return 'https://' + o + '.github.io/' + (p[1].toLowerCase() === o + '.github.io' ? '' : p[1] + '/') + (c.folder ? c.folder + '/' : '') + slug + '.html';
+}
+function repoPath(c, name){ return (c.folder ? c.folder + '/' : '') + name; }
+function ghReq(c, method, path, body){
+  return fetch(GH_API + c.repo + path, {method:method, cache:'no-store',
+    headers:{Authorization:'Bearer ' + c.token, Accept:'application/vnd.github+json'}, body:body ? JSON.stringify(body) : undefined})
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, ok:r.ok, j:j}; }); },
+          function(){ return {status:0, ok:false, j:{}}; });
+}
+function contents(c, name){ return '/contents/' + repoPath(c, name).split('/').map(encodeURIComponent).join('/'); }
+function b64(s){ var b = new TextEncoder().encode(s), o = ''; for (var i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); }
+function unb64(s){ var t = atob(String(s).replace(/\s/g, '')), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return new TextDecoder().decode(b); }
+/* What a published page holds: its title and number of notes, read from its embedded data. */
+function pageInfo(html){
+  try { var m = /<script type="application\/json" id="ae-data">([\s\S]*?)<\/script>/.exec(html), d = JSON.parse(m[1]); return {title:d.title || '', notes:(d.notes || []).length}; }
+  catch(e){ return null; }
+}
+function ghError(c, r, retry){
+  var msg = r.status === 0 ? T('Could not reach GitHub. Check the internet connection and try again.')
+    : r.status === 401 ? T('GitHub did not accept the key. It may have expired or been deleted. Create a new key and enter it in Settings.')
+    : r.status === 403 || r.status === 404 ? T('The key cannot write to {repo}. Check the repository name, and that the key has Contents: Read and write on it.', {repo:c.repo})
+    : T('GitHub answered: {m}', {m:(r.j && r.j.message) || r.status});
+  var acts = [{label:T('Settings…'), fn:function(){ pubSetup(); }}];
+  if (retry) acts.push({label:T('Try again'), pri:true, fn:retry}); else acts.push({label:T('OK'), pri:true});
+  dialog(T('Not published'), [msg], acts);
+}
+function pubField(label, inp){ var l = document.createElement('label'); l.className = 'lnf'; l.append(label, inp); return l; }
+function pubInput(id, val, type){ var i = document.createElement('input'); i.id = id; i.value = val || ''; i.dir = 'ltr'; if (type) i.type = type; i.autocomplete = 'off'; i.spellcheck = false; return i; }
+function pubSetup(pre){
+  var c = pre || pubCfg() || {repo:'', folder:'works', token:''};
+  var rIn = pubInput('pubRepo', c.repo), fIn = pubInput('pubFolder', c.folder), kIn = pubInput('pubKey', '', 'password');
+  rIn.placeholder = 'user/user.github.io'; kIn.placeholder = c.token ? T('(kept; type a new key to replace it)') : 'github_pat_…';
+  var a = document.createElement('a'); a.href = 'https://github.com/settings/personal-access-tokens/new'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T('Create a key on GitHub');
+  var ap = document.createElement('p'); ap.appendChild(a);
+  var steps = document.createElement('ol');
+  [T('Open the link below while signed in to GitHub.'),
+   T('Name the key, pick an expiry, under Repository access choose Only select repositories and pick your site repository.'),
+   T('Under Permissions → Repository permissions, set Contents to Read and write. Generate the key and copy it.'),
+   T('Paste it below. It stays in this browser only; on another computer or browser, set it up again there.')].forEach(function(t){ var li = document.createElement('li'); li.textContent = t; steps.appendChild(li); });
+  var acts = [{label:T('Cancel')}];
+  if (pubCfg()) acts.push({label:T('Remove from this browser'), fn:function(){ try { localStorage.removeItem(PUB_KEY); } catch(e){} pubShow(); }});
+  acts.push({label:T('Check and save'), pri:true, fn:function(){
+    var n = {repo:rIn.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, ''), folder:fIn.value.trim().replace(/^\/+|\/+$/g, ''), token:kIn.value.trim() || c.token};
+    var bad = !REPO_OK.test(n.repo) ? T('The repository is written as owner/name, e.g. user/user.github.io.')
+      : !FOLDER_OK.test(n.folder) ? T('The folder may hold only Latin letters, digits, - _ . and /.')
+      : !n.token ? T('Paste the key.') : '';
+    if (bad){ dialog(T('Not saved'), [bad], [{label:T('Cancel')}, {label:T('Try again'), pri:true, fn:function(){ pubSetup(n); }}]); return; }
+    ghReq(n, 'GET', '').then(function(r){
+      if (r.ok && r.j.permissions && r.j.permissions.push){
+        try { localStorage.setItem(PUB_KEY, JSON.stringify(n)); } catch(e){ dialog(T('Not saved'), [T('This browser does not allow saving settings here (private window?).')], [{label:T('OK'), pri:true}]); return; }
+        pubShow();
+        dialog(T('Ready to publish'), [T('Publish online… in the top bar now puts the open work in {url}.', {url:'\u2066' + pagesURL(n, 'x').replace(/x\.html$/, '') + '\u2069'})], [{label:T('OK'), pri:true}]);
+        return;
+      }
+      var msg = r.ok ? T('The key can read {repo} but not write to it. Set Contents to Read and write.', {repo:n.repo})
+        : r.status === 0 ? T('Could not reach GitHub. Check the internet connection and try again.')
+        : r.status === 401 ? T('GitHub did not accept the key. Check that it was copied whole.')
+        : T('GitHub found no repository {repo} that this key may use. Check the name, and that the key lists this repository.', {repo:n.repo});
+      dialog(T('Not saved'), [msg], [{label:T('Cancel')}, {label:T('Try again'), pri:true, fn:function(){ pubSetup(n); }}]);
+    });
+  }});
+  dialog(T('Publish online: setup'), [T('The editor can put your pages straight on a GitHub Pages website. It needs the repository, the folder for pages, and a key that lets it write there.'),
+    steps, ap, pubField(T('Repository (owner/name)'), rIn), pubField(T('Folder for pages (empty = top level)'), fIn), pubField(T('Key'), kIn)], acts);
+  setTimeout(function(){ (c.repo ? kIn : rIn).focus(); }, 30);
+}
+function suggestSlug(){
+  var f = String(W.fileName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return W.slug || (SLUG_OK.test(f) ? f : '');
+}
+function publish(){
+  var c = pubCfg(); if (!c){ pubSetup(); return; }
+  var bad = W.notes.filter(function(n){ return n.status !== 'ok'; });
+  if (!bad.length){ pubAsk(c); return; }
+  dialog(T('{n} unresolved notes', {n:bad.length}), [T('These notes are not attached to confirmed text and are left out of the published page. They stay in your editable work.')],
+    [{label:T('Go back and resolve')}, {label:T('Publish without them'), pri:true, fn:function(){ pubAsk(c); }}]);
+}
+function pubAsk(c, slug){
+  var inp = pubInput('pubSlug', slug != null ? slug : suggestSlug()); inp.setAttribute('list', 'pubPages');
+  var dl = document.createElement('datalist'); dl.id = 'pubPages';
+  var url = document.createElement('p'); url.dir = 'ltr'; url.className = 'puburl';
+  var show = function(){ var v = inp.value.trim(); url.textContent = SLUG_OK.test(v) ? pagesURL(c, v) : T('Latin lowercase letters, digits and hyphens only, e.g. lel-hanaya.'); };
+  inp.addEventListener('input', show); show();
+  ghReq(c, 'GET', contents(c, '').replace(/\/$/, '')).then(function(r){
+    if (r.ok && Array.isArray(r.j)) r.j.forEach(function(f){ var m = /^(.+)\.html$/.exec(f.name || ''); if (m && SLUG_OK.test(m[1])){ var o = document.createElement('option'); o.value = m[1]; dl.appendChild(o); } });
+  });
+  var go = function(){ var v = inp.value.trim(); if (!SLUG_OK.test(v)){ pubAsk(c, v); return; } pubCheck(c, v); };
+  dialog(T('Publish “{t}”', {t:W.title || T('Untitled')}), [T('Web address name of this page. The same name replaces the page that is there; a new name makes a new page.'),
+    pubField(T('Page name'), inp), dl, url], [{label:T('Settings…'), fn:function(){ pubSetup(); }}, {label:T('Cancel')}, {label:T('Publish'), pri:true, fn:go}]);
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); $('dlg').close(); go(); } });
+  setTimeout(function(){ inp.focus(); }, 30);
+}
+function pubCheck(c, slug){
+  var pub = toPublished(W), mine = {title:pub.title || '', notes:pub.notes.length};
+  pubBusy(true);
+  ghReq(c, 'GET', contents(c, slug + '.html')).then(function(r){
+    if (!r.ok && r.status !== 404){ pubBusy(false); ghError(c, r, function(){ pubCheck(c, slug); }); return; }
+    var sha = r.ok ? r.j.sha : null, old = r.ok && r.j.content ? pageInfo(unb64(r.j.content)) : null, warn = [];
+    if (old && old.title !== mine.title) warn.push(T('That address now shows another work: “{a}”. Publishing replaces it with “{b}”.', {a:old.title, b:mine.title}));
+    if (old && mine.notes < old.notes) warn.push(T('The page online has {a} notes; this version has {b}. Publishing removes the difference from the website.', {a:old.notes, b:mine.notes}));
+    var put = function(){ pubPut(c, slug, pub, sha, !!old); };
+    if (!warn.length){ put(); return; }
+    pubBusy(false);
+    dialog(T('Replace the page online?'), warn.concat([pagesURL(c, slug)]), [{label:T('Cancel')}, {label:T('Publish anyway'), pri:true, fn:function(){ pubBusy(true); put(); }}]);
+  });
+}
+function pubBusy(on){ var b = $('bPublish'); b.disabled = on; b.textContent = T(on ? 'Publishing…' : 'Publish online…');
+  b.title = T("Put this work's page and its .edition.json on your website (GitHub Pages)"); }
+function pubPut(c, slug, pub, sha, replacing){
+  var title = pub.title || T('Untitled'), html = buildHTML(pub), oldSlug = W.slug, w = W;
+  w.slug = slug; var text = workText(); w.slug = oldSlug;
+  var msg = (replacing ? 'Update ' : 'Publish ') + '“' + title + '”';
+  var body = {message:msg, content:b64(html)}; if (sha) body.sha = sha;
+  ghReq(c, 'PUT', contents(c, slug + '.html'), body).then(function(r){
+    if (!r.ok){ pubBusy(false); ghError(c, r, function(){ pubBusy(true); pubCheck(c, slug); }); return null; }
+    return ghReq(c, 'GET', contents(c, slug + '.edition.json')).then(function(g){
+      var b2 = {message:msg + ' (.edition.json)', content:b64(text)}; if (g.ok && g.j.sha) b2.sha = g.j.sha;
+      return ghReq(c, 'PUT', contents(c, slug + '.edition.json'), b2);
+    }).then(function(r2){
+      pubBusy(false);
+      if (w.slug !== slug){ w.slug = slug; w.dirtyFile = true; }
+      w.publishedAt = now(); if (w === W){ persist(); renderWorkSel(); }
+      var a = document.createElement('a'); a.href = pagesURL(c, slug); a.target = '_blank'; a.rel = 'noopener'; a.textContent = a.href; a.dir = 'ltr';
+      var lines = [T('“{t}” is on the website. GitHub shows the new version within a minute or two; a reload may be needed.', {t:title}), a];
+      if (!r2.ok) lines.push(T('The page is published, but its .edition.json was not (GitHub answered {s}). Publish again to retry.', {s:r2.status}));
+      if (w.dirtyFile) lines.push(T('Save the work to its file too, so the file remembers this page name.'));
+      dialog(T('Published'), lines, [{label:T('OK'), pri:true}]);
+    });
+  });
+}
+$('bPublish').addEventListener('click', publish);
+function pubHash(){ if (location.hash === '#publish-setup'){ history.replaceState(null, '', location.pathname + location.search); pubSetup(); } }
+window.addEventListener('hashchange', pubHash);
+
 /* ---------- works kept in this browser ---------- */
 function fmtKB(chars){ var kb = chars / 1000, t = (kb < 10 ? kb.toFixed(1) : String(Math.round(kb))) + ' KB'; return UIL === 'he' ? '\u2066' + t + '\u2069' : t; }
 function workList(){ return Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }); }
@@ -2232,8 +2426,8 @@ if (!lib.current || !lib.works[lib.current]){
   if (first) lib.current = first; else { var sw = sampleWork(); lib.works[sw.id] = sw; lib.current = sw.id; }
 }
 W = lib.works[lib.current];
-loadIntoUI(); persist(); placeSide();
-if (dupGroups().length) mergeDialog(dupGroups());
+loadIntoUI(); persist(); placeSide(); pubShow();
+if (dupGroups().length) mergeDialog(dupGroups()); else pubHash();
 window.__AE_EDITOR = {get work(){ return W; }, toFile:function(){ return toFile(W); }, fromFile:fromFile, toPublished:function(){ return toPublished(W); }, buildHTML:buildHTML, lib:function(){ return lib; }};
 })();
 </script>

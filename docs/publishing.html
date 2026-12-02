@@ -242,6 +242,62 @@ showing.</li>
 <strong>100%</strong> (or default), margins <strong>Default</strong>
 (the page sets its own A4 margins), <strong>Headers and footers</strong>
 off. Check the browser's own preview: that is the final proof.</p>
+<h2 id="publish-online-from-the-editor-github-pages">Publish online from
+the editor (GitHub Pages)</h2>
+<p>With a website on GitHub Pages, the editor can publish a work in one
+step: <strong>Publish online…</strong> (פרסום באתר…) in the top bar puts
+the page and its <code>.edition.json</code> on the site. No uploading by
+hand.</p>
+<p><strong>Set up once per browser</strong></p>
+<ol type="1">
+<li>Open the editor with <code>#publish-setup</code> at the end of its
+address, e.g. <a
+href="https://fourscorish.github.io/editor/#publish-setup">https://fourscorish.github.io/editor/#publish-setup</a>
+(or add <code>#publish-setup</code> to the file's address in the browser
+bar). The setup box opens.</li>
+<li>Click <strong>Create a key on GitHub</strong> (signed in to GitHub).
+Give the key a name and an expiry. Under <strong>Repository
+access</strong> choose <strong>Only select repositories</strong> and
+pick the site's repository. Under <strong>Permissions → Repository
+permissions</strong> set <strong>Contents</strong> to <strong>Read and
+write</strong>. Click <strong>Generate token</strong> and copy it.</li>
+<li>In the setup box fill in the repository (<code>owner/name</code>,
+e.g. <code>fourscorish/fourscorish.github.io</code>), the folder for
+pages (<code>works</code>), and paste the key. <strong>Check and
+save</strong> asks GitHub whether the key may write there, and saves
+only if it may.</li>
+<li><strong>Publish online…</strong> now shows in the top bar. Until
+then it is hidden, so people using the public editor don't see it.</li>
+</ol>
+<p>The key is kept in this browser only, apart from your works. It is
+never put into a work, a saved file or an exported page. Another browser
+or computer needs the setup again (a new key, or the same one if you
+kept it in your password manager). When the key expires, publishing says
+so: make a new key and enter it under <strong>Settings…</strong>.
+<strong>Remove from this browser</strong> (in Settings) deletes it here.
+Anyone holding the key can change that one repository, so don't share
+it.</p>
+<p><strong>Publish</strong></p>
+<ol type="1">
+<li>Open the work. <strong>Publish online…</strong></li>
+<li><strong>Page name</strong>: the last part of the web address, Latin
+lowercase letters, digits and hyphens (e.g. <code>lel-hanaya</code> →
+<code>https://fourscorish.github.io/works/lel-hanaya.html</code>). The
+list offers the pages already in the folder. The same name replaces that
+page; a new name makes a new page. The work remembers the name, so next
+time it is filled in. Save the work to its file afterwards, so the file
+remembers it too.</li>
+<li><strong>Publish</strong>. Before replacing a page, the editor reads
+the one online and asks first if that page is a different work (another
+title) or has more notes than this version. <strong>Cancel</strong>
+changes nothing.</li>
+<li>GitHub shows the new version within a minute or two (sometimes up to
+10 minutes; reload the page).</li>
+</ol>
+<p>Notes that need attention are left out, as with Export HTML. The
+<code>.edition.json</code> next to the page is public too, including the
+work's <strong>Recently deleted</strong> notes. Publishing doesn't
+replace saving: keep saving to <code>works/</code> in Drive.</p>
 <h2 id="publish-at-a-stable-url">Publish at a stable URL</h2>
 <ol type="1">
 <li>Make one folder per piece on any static web host, e.g.
@@ -256,7 +312,8 @@ may see the old version until their browser refreshes (a hard reload, or
 a few minutes on hosts with caching).</p>
 <p><strong>Hosts that just serve files</strong> (free):</p>
 <ul>
-<li><strong>GitHub Pages</strong>: a separate <em>public</em>
+<li><strong>GitHub Pages</strong> (or let the editor do it: <em>Publish
+online from the editor</em>, above): a separate <em>public</em>
 repository, not this one (this one is private and holds code, not
 pieces). A repository named <code>&lt;your-user&gt;.github.io</code> is
 published automatically from its <code>main</code> branch at
