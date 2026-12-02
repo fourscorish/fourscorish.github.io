@@ -24,8 +24,22 @@ body{margin:0;font-family:var(--serif);}
 .ae-toggle button{font:inherit;background:none;border:0;padding:.35rem .85rem;color:var(--muted);border-radius:999px;cursor:pointer;}
 .ae-toggle button[aria-pressed=true]{background:var(--ink);color:var(--paper);}
 .ae-toggle button:focus-visible,.ae-pmb:focus-visible,.ae-card button:focus-visible,.ae-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.ae-preface{max-width:34rem;font-size:1.02rem;line-height:1.75;margin:0 0 2.4rem;color:var(--ink);opacity:.85;}
+/* the preface: labelled in the piece's language, smaller, with a rule on its inline-start side, so it never reads as part of the text */
+.ae-pfw{max-width:34rem;margin:0 0 2.6rem;padding-inline-start:1rem;border-inline-start:2px solid var(--rule);}
+.ae-pfl{margin:0 0 .4rem;font:600 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--muted);}
+.ae-preface{font-size:1rem;line-height:1.7;color:var(--ink);opacity:.82;}
 .ae-preface p{margin:0 0 .7em;}
+.ae-preface p:last-child{margin-bottom:0;}
+/* the "?" beside the view switch and its short how-to-read panel */
+.ae-tools{position:relative;display:flex;align-items:center;gap:.5rem;}
+.ae-hb{-webkit-tap-highlight-color:transparent;box-sizing:border-box;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--muted);font:600 .85rem/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;}
+.ae-hb:hover,.ae-hb[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
+.ae-hb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ae-help{position:absolute;z-index:15;top:calc(100% + .45rem);inset-inline-start:0;box-sizing:border-box;width:max-content;max-width:min(24rem,calc(100vw - 2rem));background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:.55rem .9rem;box-shadow:0 6px 22px rgba(0,0,0,.13);font:.88rem/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);}
+.ae-help[hidden]{display:none;}
+.ae-help ul{margin:0;padding:0;list-style:none;}
+.ae-help li{margin:.15rem 0;}
+.ae-help li+li{border-top:1px solid var(--rule);padding-top:.3rem;margin-top:.3rem;}
 .ae-a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere;}
 .ae-a:hover{text-decoration-thickness:2px;}
 .ae-a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
@@ -71,7 +85,10 @@ html.ae-clean .ae-pm,html.ae-clean .ae-com{display:none;}
 .ae-print{font-family:var(--serif);font-size:12pt;line-height:1.75;color:#000;}
 .ae-print h1{font-size:18pt;font-weight:500;line-height:1.3;margin:0 0 1.5mm;}
 .ae-print .au{margin:0 0 6mm;color:#444;font-size:11pt;}
-.ae-print .pf{font-size:10.5pt;line-height:1.6;margin:0 0 9mm;max-width:120mm;}
+.ae-print .pfw{margin:0 0 9mm;max-width:120mm;border-inline-start:.5pt solid #999;padding-inline-start:4mm;}
+.ae-print .pfl{font:600 7.5pt/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:#555;margin:0 0 1.2mm;break-after:avoid;}
+.ae-print .pf{font-size:10.5pt;line-height:1.6;}
+.ae-print .pf p:last-child{margin-bottom:0;}
 .ae-print .pf p{margin:0 0 2mm;}
 .ae-print .pg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:8mm;margin:0 0 8mm;}
 /* keep a stanza and its notes on one page when they fit (JS marks .fit); a taller group flows from where it is */
@@ -108,8 +125,14 @@ html.ae-clean .ae-pm,html.ae-clean .ae-com{display:none;}
 'use strict';
 var AE = window.AE = {};
 var LBL = {
-  he:{clean:'הטקסט בלבד',annotated:'עם פירושים',view:'תצוגה',close:'סגירה',back:'חזרה לטקסט',interp:'פירוש',def:'הגדרה',open:'פירוש ל־',stanza:'בית',para:'פסקה',q1:'«',q2:'»',marks:'אבגדהוזחטיכלמנסעפצקרשת'},
-  en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz'}
+  he:{clean:'הטקסט בלבד',annotated:'עם פירושים',view:'תצוגה',close:'סגירה',back:'חזרה לטקסט',interp:'פירוש',def:'הגדרה',open:'פירוש ל־',stanza:'בית',para:'פסקה',q1:'«',q2:'»',marks:'אבגדהוזחטיכלמנסעפצקרשת',
+    preface:'הקדמה',guide:'איך קוראים',gTermH:'מילה עם קו מנוקד: ריחוף מציג את ההגדרה, לחיצה משאירה אותה פתוחה.',gTermT:'מילה עם קו מנוקד: הקשה מציגה את ההגדרה.',
+    gPassH:'עיגול קטן בשוליים: לחיצה פותחת פירוש לקטע ומסמנת אותו בטקסט.',gPassT:'עיגול קטן בשוליים: הקשה פותחת פירוש לקטע, אחרי ה{b}. «{back}» מחזיר למקום.',
+    gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.'},
+  en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz',
+    preface:'Preface',guide:'How to read',gTermH:'Dotted underline: hover to see the definition; click to keep it open.',gTermT:'Dotted underline: tap to see the definition.',
+    gPassH:'Small circle in the margin: click to open a note on the passage and mark it in the text.',gPassT:'Small circle in the margin: tap to open a note on the passage, after the {b}. “{back}” returns to your place.',
+    gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.'}
 };
 AE.labels = LBL;
 function el(tag, attrs, kids){
@@ -198,9 +221,15 @@ function renderReader(d, P){
   if (d.author) head.appendChild(el('p', {class:'ae-au', text:d.author}));
   var bC = el('button', {type:'button', 'aria-pressed':'false', text:L.clean});
   var bA = el('button', {type:'button', 'aria-pressed':'false', text:L.annotated});
-  if (P.notes.length) head.appendChild(el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]));
+  var hb = null, help = null;
+  if (P.notes.length){
+    hb = el('button', {type:'button', class:'ae-hb', 'aria-label':L.guide, title:L.guide, 'aria-expanded':'false', 'aria-controls':'ae-help', text:'?'});
+    help = el('div', {class:'ae-help', id:'ae-help', role:'note', hidden:true});
+    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), hb, help]));
+  }
   wrap.appendChild(head);
-  if (d.preface && d.preface.trim()) wrap.appendChild(el('section', {class:'ae-preface'}, bodyNodes(d.preface)));
+  if (d.preface && d.preface.trim()) wrap.appendChild(el('section', {class:'ae-pfw', 'aria-label':L.preface},
+    [el('p', {class:'ae-pfl', 'aria-hidden':'true', text:L.preface}), el('div', {class:'ae-preface'}, bodyNodes(d.preface))]));
   var body = el('main', {class:'ae-body'}), src = el('div', {class:'ae-src'}), com = el('aside', {class:'ae-com'});
   body.appendChild(src); body.appendChild(com); wrap.appendChild(body);
   var markerBtn = {}, blockEls = [];
@@ -430,6 +459,24 @@ function renderReader(d, P){
   window.addEventListener('scroll', place, {passive:true});
   window.addEventListener('resize', place);
 
+  /* "?": a few lines on how to read this page, worded for a mouse or for touch, only for the kinds of notes it has */
+  function helpOpen(){ return help && !help.hidden; }
+  function closeHelp(refocus){ if (!helpOpen()) return; help.hidden = true; hb.setAttribute('aria-expanded', 'false'); if (refocus) hb.focus({preventScroll:true}); }
+  function openHelp(){
+    var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches, ul = el('ul');
+    var sub = function(t){ return t.replace('{b}', d.form === 'prose' ? L.para : L.stanza).replace('{back}', L.back).replace('{clean}', L.clean); };
+    if (terms.length) ul.appendChild(el('li', {text:sub(mouse ? L.gTermH : L.gTermT)}));
+    if (pass.length) ul.appendChild(el('li', {text:sub(mouse ? L.gPassH : L.gPassT)}));
+    ul.appendChild(el('li', {text:sub(L.gView)}));
+    if (mouse) ul.appendChild(el('li', {text:L.gEsc}));
+    help.textContent = ''; help.appendChild(ul); help.hidden = false; hb.setAttribute('aria-expanded', 'true');
+  }
+  if (hb){
+    hb.addEventListener('click', function(){ if (helpOpen()) closeHelp(false); else openHelp(); });
+    document.addEventListener('click', function(e){ if (helpOpen() && !help.contains(e.target) && e.target !== hb) closeHelp(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && helpOpen()){ e.preventDefault(); e.stopImmediatePropagation(); closeHelp(true); } }, true);
+  }
+
   function setView(v){
     clean = v === 'clean';
     html.classList.toggle('ae-clean', clean);
@@ -462,7 +509,7 @@ function renderPrint(d, P, mode){
   var pass = P.notes.filter(function(n){ return n.kind === 'passage'; });
   if (d.title) root.appendChild(el('h1', {text:d.title}));
   if (d.author) root.appendChild(el('p', {class:'au', text:d.author}));
-  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pf'}, bodyNodes(d.preface, true)));
+  if (d.preface && d.preface.trim()) root.appendChild(el('div', {class:'pfw'}, [el('p', {class:'pfl', text:L.preface}), el('div', {class:'pf'}, bodyNodes(d.preface, true))]));
   d.blocks.forEach(function(b, bi){
     var sec = el('section', {class:'pg'});
     if (bi > 0 && b.gap > 1) sec.style.marginTop = ((b.gap - 1) * 6) + 'mm';
