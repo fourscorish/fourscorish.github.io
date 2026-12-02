@@ -1,7 +1,7 @@
 {
   "format": "annotated-edition",
   "version": 1,
-  "savedAt": "2026-11-29T07:46:17.279Z",
+  "savedAt": "2026-12-02T22:40:40.728Z",
   "work": {
     "id": "wmww2setubpy81",
     "title": "יָמִים לְבָנִים",
@@ -10,6 +10,7 @@
     "lang": "he",
     "form": "verse",
     "openView": "annotated",
+    "slug": "yamim-levanim",
     "created": "2026-11-25T12:04:07.314Z",
     "modified": "2026-11-29T07:46:08.218Z"
   },
