@@ -1,7 +1,7 @@
 {
   "format": "annotated-edition",
   "version": 1,
-  "savedAt": "2026-12-02T16:57:47.133Z",
+  "savedAt": "2026-12-02T22:36:59.342Z",
   "work": {
     "id": "wmwzhnw4tb2hoc",
     "title": "לֵיל חֲנָיָה",
@@ -12,7 +12,7 @@
     "openView": "annotated",
     "slug": "lel-hanaya",
     "created": "2026-11-24T22:48:31.802Z",
-    "modified": "2026-12-02T16:57:25.557Z"
+    "modified": "2026-12-02T22:36:04.260Z"
   },
   "blocks": [
     {
@@ -648,44 +648,6 @@
       }
     },
     {
-      "id": "nmx4xf8wkaylx7",
-      "kind": "term",
-      "status": "ok",
-      "body": "שערה",
-      "quote": "נִימָה",
-      "context": {
-        "before": "וֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ ",
-        "after": " מֵחֵלֶב,\nנַפְשׁוֹ שֶׁל דּוֹר,"
-      },
-      "start": {
-        "block": "b9kaynj",
-        "offset": 127
-      },
-      "end": {
-        "block": "b9kaynj",
-        "offset": 133
-      }
-    },
-    {
-      "id": "nmx4xfl19yi370",
-      "kind": "term",
-      "status": "ok",
-      "body": "שומן",
-      "quote": "חֵלֶב",
-      "context": {
-        "before": "ְׁכוּ הֵמָּה, כְּמוֹ נִימָה מֵ",
-        "after": ",\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בּ"
-      },
-      "start": {
-        "block": "b9kaynj",
-        "offset": 136
-      },
-      "end": {
-        "block": "b9kaynj",
-        "offset": 141
-      }
-    },
-    {
       "id": "nmx4xkhqelmhwz",
       "kind": "term",
       "status": "ok",
@@ -724,29 +686,10 @@
       }
     },
     {
-      "id": "nmx4xpqbwn1imy",
-      "kind": "passage",
-      "status": "ok",
-      "body": "נימה: שערה. חלב: שומן. למשוך נימה מחלב - דבר שהולך בקלות, כמו להוציא שערה משומן.",
-      "quote": "עוֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ נִימָה מֵחֵלֶב",
-      "context": {
-        "before": "וֹל זִמְרַת־פִּזְמוֹן תּוֹעָה\n",
-        "after": ",\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בּ"
-      },
-      "start": {
-        "block": "b9kaynj",
-        "offset": 96
-      },
-      "end": {
-        "block": "b9kaynj",
-        "offset": 141
-      }
-    },
-    {
       "id": "nmx4xsmsytqw3t",
       "kind": "passage",
       "status": "ok",
-      "body": "בזמן מלחמה רואים לא רק דברים רעים (״לא רק לרע״) אלא גם דברים טובים - את נפשו של הדור (דור ייסוד המדינה), וקל להבחין בכך.",
+      "body": "במלחמה הזו אין רק רע (״לא רק לרע״) כמו בכל מלחמה, אלא גם דברים טובים, את הרוח השורה על המחנה - שמתמשוך את נפשו של הדור (דור ייסוד המדינה) בקלות (״כמו נימה מחלב״).",
       "quote": "עֵת מִלְחָמָה. גַּם צֶלֶם הַדְּבָרִים הָאֵלֶּה\nהָיָה צַלְמָהּ. לְקוֹל זִמְרַת־פִּזְמוֹן תּוֹעָה\nעוֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ נִימָה מֵחֵלֶב,\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בְּשָׂדֶה זְרוּעָה,\nלִזְכֹּר, לֹא רַק לְרָע, יְמֵי רָעָה.",
       "context": {
         "before": "ַל הַיָּחִיד וְהַגְּדוּדִים.\n\n",
@@ -950,9 +893,97 @@
         "block": "b1",
         "offset": 158
       }
+    },
+    {
+      "id": "nmx6pcdxxeeg9b",
+      "kind": "term",
+      "status": "ok",
+      "body": "נימה: שערה. חלב: שומן. למשוך נימה מחלב - דבר שהולך בקלות, כמו להוציא שערה משומן.",
+      "quote": "נִימָה מֵחֵלֶב",
+      "context": {
+        "before": "וֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ ",
+        "after": ",\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בּ"
+      },
+      "start": {
+        "block": "b9kaynj",
+        "offset": 127
+      },
+      "end": {
+        "block": "b9kaynj",
+        "offset": 141
+      }
     }
   ],
   "deleted": [
+    {
+      "id": "nmx4xpqbwn1imy",
+      "kind": "passage",
+      "status": "ok",
+      "body": "נימה: שערה. חלב: שומן. למשוך נימה מחלב - דבר שהולך בקלות, כמו להוציא שערה משומן.",
+      "quote": "עוֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ נִימָה מֵחֵלֶב",
+      "context": {
+        "before": "וֹל זִמְרַת־פִּזְמוֹן תּוֹעָה\n",
+        "after": ",\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בּ"
+      },
+      "start": {
+        "block": "b9kaynj",
+        "offset": 96
+      },
+      "end": {
+        "block": "b9kaynj",
+        "offset": 141
+      },
+      "deletedAt": "2026-12-02T22:32:46.184Z",
+      "index": 33,
+      "after": "nmx4xltqmpfs64",
+      "before": "nmx4xsmsytqw3t"
+    },
+    {
+      "id": "nmx4xfl19yi370",
+      "kind": "term",
+      "status": "ok",
+      "body": "שומן",
+      "quote": "חֵלֶב",
+      "context": {
+        "before": "ְׁכוּ הֵמָּה, כְּמוֹ נִימָה מֵ",
+        "after": ",\nנַפְשׁוֹ שֶׁל דּוֹר, גַּם בּ"
+      },
+      "start": {
+        "block": "b9kaynj",
+        "offset": 136
+      },
+      "end": {
+        "block": "b9kaynj",
+        "offset": 141
+      },
+      "deletedAt": "2026-12-02T22:32:03.296Z",
+      "index": 31,
+      "after": "nmx4xd96jtwlte",
+      "before": "nmx4xkhqelmhwz"
+    },
+    {
+      "id": "nmx4xf8wkaylx7",
+      "kind": "term",
+      "status": "ok",
+      "body": "שערה",
+      "quote": "נִימָה",
+      "context": {
+        "before": "וֹד יִמְשְׁכוּ הֵמָּה, כְּמוֹ ",
+        "after": " מֵחֵלֶב,\nנַפְשׁוֹ שֶׁל דּוֹר,"
+      },
+      "start": {
+        "block": "b9kaynj",
+        "offset": 127
+      },
+      "end": {
+        "block": "b9kaynj",
+        "offset": 133
+      },
+      "deletedAt": "2026-12-02T22:31:58.595Z",
+      "index": 31,
+      "after": "nmx4xd96jtwlte",
+      "before": "nmx4xfl19yi370"
+    },
     {
       "id": "nmx4xnuhwvxfq4",
       "kind": "passage",
