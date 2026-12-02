@@ -886,7 +886,8 @@ var HE = {
 "Paste it below. It stays in this browser only; on another computer or browser, set it up again there.": "להדביק אותו למטה. הוא נשמר רק בדפדפן הזה; במחשב או בדפדפן אחר צריך להגדיר אותו שוב.",
 "Remove from this browser": "מחיקה מהדפדפן הזה",
 "Check and save": "בדיקה ושמירה",
-"The repository is written as owner/name, e.g. user/user.github.io.": "שם המאגר נכתב בצורה בעלים/שם, למשל user/user.github.io.",
+"The key was pasted into the Repository box. It is now in the Key box; check the Repository box (owner/name, e.g. {r}) and try again.": "המפתח הודבק בתיבת המאגר. הוא הועבר לתיבת המפתח; כדאי לבדוק את תיבת המאגר (בעלים/שם, למשל {r}) ולנסות שוב.",
+"Repository box: write it as owner/name, e.g. {r}. The key goes in the Key box below it.": "תיבת המאגר: יש לכתוב בעלים/שם, למשל {r}. המפתח נכנס לתיבת המפתח שמתחתיה.",
 "The folder may hold only Latin letters, digits, - _ . and /.": "שם התיקייה יכול לכלול רק אותיות לטיניות, ספרות, ‎- _ . /‎.",
 "Paste the key.": "יש להדביק את המפתח.",
 "Not saved": "לא נשמר",
@@ -2064,7 +2065,9 @@ function ghError(c, r, retry){
 function pubField(label, inp){ var l = document.createElement('label'); l.className = 'lnf'; l.append(label, inp); return l; }
 function pubInput(id, val, type){ var i = document.createElement('input'); i.id = id; i.value = val || ''; i.dir = 'ltr'; if (type) i.type = type; i.autocomplete = 'off'; i.spellcheck = false; return i; }
 function pubSetup(pre){
-  var c = pre || pubCfg() || {repo:'', folder:'works', token:''};
+  /* Opened from a GitHub Pages site (owner.github.io), that site's repository is the likely one. */
+  var gh = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), here = gh ? gh[1].toLowerCase() + '/' + gh[1].toLowerCase() + '.github.io' : '';
+  var c = pre || pubCfg() || {repo:here, folder:'works', token:''};
   var rIn = pubInput('pubRepo', c.repo), fIn = pubInput('pubFolder', c.folder), kIn = pubInput('pubKey', '', 'password');
   rIn.placeholder = 'user/user.github.io'; kIn.placeholder = c.token ? T('(kept; type a new key to replace it)') : 'github_pat_…';
   var a = document.createElement('a'); a.href = 'https://github.com/settings/personal-access-tokens/new'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T('Create a key on GitHub');
@@ -2078,7 +2081,10 @@ function pubSetup(pre){
   if (pubCfg()) acts.push({label:T('Remove from this browser'), fn:function(){ try { localStorage.removeItem(PUB_KEY); } catch(e){} pubShow(); }});
   acts.push({label:T('Check and save'), pri:true, fn:function(){
     var n = {repo:rIn.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, ''), folder:fIn.value.trim().replace(/^\/+|\/+$/g, ''), token:kIn.value.trim() || c.token};
-    var bad = !REPO_OK.test(n.repo) ? T('The repository is written as owner/name, e.g. user/user.github.io.')
+    var keyInRepo = /^(github_pat_|ghp_)/.test(n.repo);
+    if (keyInRepo){ if (!kIn.value.trim()) n.token = n.repo; n.repo = here; }
+    var bad = keyInRepo ? T('The key was pasted into the Repository box. It is now in the Key box; check the Repository box (owner/name, e.g. {r}) and try again.', {r:here || 'user/user.github.io'})
+      : !REPO_OK.test(n.repo) ? T('Repository box: write it as owner/name, e.g. {r}. The key goes in the Key box below it.', {r:here || 'user/user.github.io'})
       : !FOLDER_OK.test(n.folder) ? T('The folder may hold only Latin letters, digits, - _ . and /.')
       : !n.token ? T('Paste the key.') : '';
     if (bad){ dialog(T('Not saved'), [bad], [{label:T('Cancel')}, {label:T('Try again'), pri:true, fn:function(){ pubSetup(n); }}]); return; }
