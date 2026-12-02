@@ -1,7 +1,7 @@
 {
   "format": "annotated-edition",
   "version": 1,
-  "savedAt": "2026-12-02T13:20:15.161Z",
+  "savedAt": "2026-12-02T16:23:18.230Z",
   "work": {
     "id": "wmwzhnw4tb2hoc",
     "title": "לֵיל חֲנָיָה",
@@ -10,6 +10,7 @@
     "lang": "he",
     "form": "verse",
     "openView": "annotated",
+    "slug": "lel-hanaya",
     "created": "2026-11-24T22:48:31.802Z",
     "modified": "2026-12-02T13:18:26.165Z"
   },
