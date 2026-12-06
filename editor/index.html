@@ -33,9 +33,23 @@ body{margin:0;font-family:var(--serif);}
 /* the preface: labelled in the piece's language, smaller, with a rule on its inline-start side, so it never reads as part of the text */
 .ae-pfw{max-width:34rem;margin:0 0 2.6rem;padding-inline-start:1rem;border-inline-start:2px solid var(--rule);}
 .ae-pfl{margin:0 0 .4rem;font:600 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--muted);}
-.ae-preface{font-size:1rem;line-height:1.7;color:var(--ink);opacity:.82;}
+.ae-preface{font-size:calc(1rem * var(--ae-z,1));line-height:1.7;color:var(--ink);opacity:.82;}
 .ae-preface p{margin:0 0 .7em;}
 .ae-preface p:last-child{margin-bottom:0;}
+/* a long preface shows its first lines, fading out, and a button to read the rest */
+.ae-pfw.ae-cut .ae-preface{overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);}
+.ae-pfmore{margin-top:.5rem;font:.85rem system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:none;border:1px solid var(--mark);border-radius:999px;color:var(--ink);padding:.25rem .8rem;cursor:pointer;}
+.ae-pfmore:hover{border-color:var(--accent);color:var(--accent);}
+.ae-pfmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ae-pfmore[hidden]{display:none;}
+/* text size for the reader: a small and a large letter */
+.ae-size{display:inline-flex;align-items:center;border:1px solid var(--mark);border-radius:999px;padding:2px;}
+.ae-size button{-webkit-tap-highlight-color:transparent;box-sizing:border-box;min-width:1.9rem;height:1.6rem;padding:0 .45rem;border:0;border-radius:999px;background:none;color:var(--muted);font-family:var(--serif);line-height:1;cursor:pointer;}
+.ae-size button:first-child{font-size:.8rem;}
+.ae-size button:last-child{font-size:1.15rem;}
+.ae-size button:hover:not(:disabled){color:var(--accent);}
+.ae-size button:disabled{opacity:.35;cursor:default;}
+.ae-size button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 /* the "?" beside the view switch and its short how-to-read panel */
 .ae-tools{position:relative;display:flex;align-items:center;gap:.5rem;}
 .ae-hb{-webkit-tap-highlight-color:transparent;box-sizing:border-box;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--mark);border-radius:50%;background:none;color:var(--muted);font:600 .85rem/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;}
@@ -51,7 +65,7 @@ body{margin:0;font-family:var(--serif);}
 .ae-a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .ae-body{position:relative;display:grid;grid-template-columns:minmax(0,36rem);}
 @media (min-width:60rem){.ae-body{grid-template-columns:minmax(0,35rem) minmax(0,19rem);column-gap:3.5rem;}}
-.ae-src{font-size:1.3rem;line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
+.ae-src{font-size:calc(1.3rem * var(--ae-z,1));line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
 .ae-blk{margin:0 0 1.7em;}
 .ae-line{position:relative;white-space:pre-wrap;overflow-wrap:break-word;padding-inline-start:1.5em;text-indent:-1.5em;}
 .t{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--muted);text-decoration-thickness:1.5px;text-underline-offset:.55em;text-decoration-skip-ink:none;cursor:help;border-radius:2px;}
@@ -72,6 +86,7 @@ html:not([lang=he]) .t{text-underline-offset:.32em;}
 .ae-pmb[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--paper);}
 .ae-com{position:relative;min-width:0;}
 .ae-card{position:absolute;inset-inline:0;background:var(--card);border-inline-start:2px solid var(--accent);padding:.75rem 1rem .8rem;font-size:1rem;line-height:1.7;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.ae-card,.ae-pop{font-size:calc(1rem * var(--ae-z,1)) !important;}
 .ae-card:focus{outline:none;}
 .ae-card p{margin:0 0 .6em;}
 .ae-card .ae-q{color:var(--muted);font-size:.92rem;margin:0 0 .45em;padding-inline-end:1.6rem;}
@@ -178,6 +193,20 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .srcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;position:sticky;top:var(--barH,50px);z-index:3;background:var(--e-bg);padding:6px 0;}
 .srcbar .lbl{font-weight:600;}
 #selInfo{color:var(--e-mut);font-size:12px;}
+/* the two note buttons, shown just above (or, on touch screens, below) the selected words */
+#selPop{position:absolute;z-index:4;display:flex;gap:6px;padding:5px;background:var(--e-panel);border:1px solid var(--e-acc);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.16);white-space:nowrap;}
+#selPop[hidden]{display:none;}
+#selPop .ebtn{font-size:13px;padding:4px 10px;}
+/* the work's details fold into one line once filled, so the text starts near the top */
+.metafold{margin-bottom:10px;}
+.metafold>summary{cursor:pointer;color:var(--e-mut);font-size:13px;padding:4px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.metafold>summary .mfl{font-weight:600;color:var(--e-ink);}
+.metafold[open]>summary #metaSum{display:none;}
+.metafold[open]>summary{margin-bottom:6px;}
+.metafold>summary::-webkit-details-marker{display:none;}
+.metafold>summary::before{content:"▾";color:var(--e-acc);}
+.metafold:not([open])>summary::before{content:"▸";}
+html[dir=rtl] .metafold:not([open])>summary::before{content:"◂";}
 .srcwrap{position:relative;background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;}
 #src,#mirror{box-sizing:border-box;width:100%;margin:0;border:0;padding:18px 22px;font-family:"AE Frank Ruhl","Frank Ruehl CLM","Taamey Frank CLM","SBL Hebrew","Times New Roman","Liberation Serif",Georgia,serif;font-size:21px;line-height:2.05;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;letter-spacing:0;}
 #mirror{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden;}
@@ -299,6 +328,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
 
 <section id="pEdit">
   <div class="main">
+    <details class="metafold" id="metaFold" open><summary><span class="mfl">Work details</span><span id="metaSum"></span></summary>
     <div class="meta">
       <label>Title<input id="mTitle"></label>
       <label>Author<input id="mAuthor"></label>
@@ -309,13 +339,15 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <div class="pfhint" id="mPrefaceMore" hidden>The preface is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
       <div class="lnrow"><button class="ebtn sm" id="pfLink" type="button">Link…</button><span class="hint lnhint"></span></div>
     </div>
+    </details>
     <div class="srcbar" id="srcbar">
       <span class="lbl">Text</span>
       <button class="ebtn" id="bTerm" type="button" disabled>Define term</button>
       <button class="ebtn" id="bPass" type="button" disabled>Interpret passage</button>
       <span id="selInfo">Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.</span>
     </div>
-    <div class="srcwrap"><div id="mirror" aria-hidden="true"></div><textarea id="src" spellcheck="false" aria-label="Source text"></textarea></div>
+    <div class="srcwrap"><div id="mirror" aria-hidden="true"></div><textarea id="src" spellcheck="false" aria-label="Source text"></textarea>
+      <div id="selPop" role="toolbar" aria-label="Note type" hidden><button class="ebtn" type="button" data-k="term">Define term</button><button class="ebtn" type="button" data-k="passage">Interpret passage</button></div></div>
   </div>
   <aside class="side"><div class="sidein">
     <div id="composer" class="card" hidden>
@@ -370,11 +402,13 @@ var LBL = {
   he:{clean:'הטקסט בלבד',annotated:'עם פירושים',view:'תצוגה',close:'סגירה',back:'חזרה לטקסט',interp:'פירוש',def:'הגדרה',open:'פירוש ל־',stanza:'בית',para:'פסקה',q1:'«',q2:'»',marks:'אבגדהוזחטיכלמנסעפצקרשת',
     preface:'הקדמה',guide:'איך קוראים',gTermH:'מילה עם קו מנוקד: ריחוף מציג את ההגדרה, לחיצה משאירה אותה פתוחה.',gTermT:'מילה עם קו מנוקד: הקשה מציגה את ההגדרה.',
     gPassH:'עיגול קטן בשוליים: לחיצה פותחת פירוש לקטע ומסמנת אותו בטקסט.',gPassT:'עיגול קטן בשוליים: הקשה פותחת פירוש לקטע, אחרי ה{b}. «{back}» מחזיר למקום.',
-    gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.'},
+    gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.',
+    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'קיצור ההקדמה'},
   en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz',
     preface:'Preface',guide:'How to read',gTermH:'Dotted underline: hover to see the definition; click to keep it open.',gTermT:'Dotted underline: tap to see the definition.',
     gPassH:'Small circle in the margin: click to open a note on the passage and mark it in the text.',gPassT:'Small circle in the margin: tap to open a note on the passage, after the {b}. “{back}” returns to your place.',
-    gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.'}
+    gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.',
+    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Shorten the preface'}
 };
 AE.labels = LBL;
 function el(tag, attrs, kids){
@@ -464,14 +498,22 @@ function renderReader(d, P){
   var bC = el('button', {type:'button', 'aria-pressed':'false', text:L.clean});
   var bA = el('button', {type:'button', 'aria-pressed':'false', text:L.annotated});
   var hb = null, help = null;
+  var zS = el('button', {type:'button', 'aria-label':L.smaller, title:L.smaller, text:L.letter});
+  var zB = el('button', {type:'button', 'aria-label':L.bigger, title:L.bigger, text:L.letter});
+  var size = el('div', {class:'ae-size', role:'group', 'aria-label':L.size}, [zS, zB]);
   if (P.notes.length){
     hb = el('button', {type:'button', class:'ae-hb', 'aria-label':L.guide, title:L.guide, 'aria-expanded':'false', 'aria-controls':'ae-help', text:'?'});
     help = el('div', {class:'ae-help', id:'ae-help', role:'note', hidden:true});
-    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), hb, help]));
-  }
+    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), hb, size, help]));
+  } else head.appendChild(el('div', {class:'ae-tools'}, [size]));
   wrap.appendChild(head);
-  if (d.preface && d.preface.trim()) wrap.appendChild(el('section', {class:'ae-pfw', 'aria-label':L.preface},
-    [el('p', {class:'ae-pfl', 'aria-hidden':'true', text:L.preface}), el('div', {class:'ae-preface'}, bodyNodes(d.preface))]));
+  var pfw = null, pfx = null, pfb = null;
+  if (d.preface && d.preface.trim()){
+    pfx = el('div', {class:'ae-preface', id:'ae-pf'}, bodyNodes(d.preface));
+    pfb = el('button', {type:'button', class:'ae-pfmore', 'aria-controls':'ae-pf', 'aria-expanded':'false', hidden:true});
+    pfw = el('section', {class:'ae-pfw', 'aria-label':L.preface}, [el('p', {class:'ae-pfl', 'aria-hidden':'true', text:L.preface}), pfx, pfb]);
+    wrap.appendChild(pfw);
+  }
   var body = el('main', {class:'ae-body'}), src = el('div', {class:'ae-src'}), com = el('aside', {class:'ae-com'});
   body.appendChild(src); body.appendChild(com); wrap.appendChild(body);
   var markerBtn = {}, blockEls = [];
@@ -740,6 +782,43 @@ function renderReader(d, P){
     srcW = w;
   }).observe(src);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMarkers);
+  /* Text size: five steps, the choice kept in this browser (all pages from the same site share it). */
+  var ZS = [0.85, 1, 1.15, 1.3, 1.5], ZK = 'annotated-edition.reader.size', zi = 1;
+  try { var zv = parseInt(localStorage.getItem(ZK), 10); if (zv >= 0 && zv < ZS.length) zi = zv; } catch(e){}
+  function setSize(i, keep){
+    zi = Math.max(0, Math.min(ZS.length - 1, i));
+    html.style.setProperty('--ae-z', String(ZS[zi]));
+    zS.disabled = zi === 0; zB.disabled = zi === ZS.length - 1;
+    if (keep) try { localStorage.setItem(ZK, String(zi)); } catch(e){}
+    hidePop(false); layoutMarkers(); fitPreface();
+    if (openId && card && wideMQ.matches){ var b = markerBtn[openId]; if (b) card.style.top = Math.max(0, b.getBoundingClientRect().top - com.getBoundingClientRect().top - 6) + 'px'; }
+  }
+  zS.addEventListener('click', function(){ setSize(zi - 1, true); });
+  zB.addEventListener('click', function(){ setSize(zi + 1, true); });
+
+  /* A preface longer than about nine lines shows its first five and a button for the rest, so the
+     text itself is on the first screen. Print always has the whole preface. */
+  var pfOpen = false;
+  function fitPreface(){
+    if (!pfx) return;
+    pfw.classList.remove('ae-cut'); pfx.style.maxHeight = '';
+    var lh = parseFloat(getComputedStyle(pfx).lineHeight) || 0;
+    if (!lh) return;
+    var long = pfx.scrollHeight > lh * 9.5;
+    pfb.hidden = !long;
+    if (long && !pfOpen){ pfw.classList.add('ae-cut'); pfx.style.maxHeight = Math.round(lh * 5) + 'px'; }
+    pfb.setAttribute('aria-expanded', String(long && pfOpen));
+    pfb.textContent = pfOpen ? L.pfLess : L.pfMore;
+  }
+  if (pfx){
+    pfb.addEventListener('click', function(){ pfOpen = !pfOpen; fitPreface(); layoutMarkers(); if (!pfOpen) pfw.scrollIntoView({block:'nearest'}); });
+    pfx.addEventListener('focusin', function(){ if (pfw.classList.contains('ae-cut')){ pfOpen = true; fitPreface(); layoutMarkers(); } });
+    window.addEventListener('resize', fitPreface);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreface);
+  }
+  setSize(zi, false);
+  requestAnimationFrame(function(){ fitPreface(); layoutMarkers(); });
+
   api.el = wrap; api.setView = setView; api.openPassage = openPassage; api.layout = layoutMarkers;
   return api;
 }
@@ -853,6 +932,8 @@ var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, 
 var UI_KEY = 'annotated-edition.ui-lang', UIL = 'he';
 try { UIL = localStorage.getItem(UI_KEY) === 'en' ? 'en' : 'he'; } catch(e){}
 var HE = {
+"Work details": "פרטי היצירה",
+"with preface": "עם הקדמה",
 "Annotated Edition Editor": "עורך הערות ופרשנות לטקסטים",
 "Full screen": "מסך מלא",
 "Exit full screen": "יציאה ממסך מלא",
@@ -1122,7 +1203,7 @@ function T(k, v){
 }
 /* Static words in the page: each text node and title / aria-label / placeholder keeps its English
    original and shows T() of it. Places filled by code, and the author's own text, are skipped. */
-var I18N_SKIP = '#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,#bPublish,script,style,iframe';
+var I18N_SKIP = '#metaSum,#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,#bPublish,script,style,iframe';
 var orig = new WeakMap();
 function applyStatic(){
   var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1696,8 +1777,9 @@ function getSel(){
   return a < b ? {s:a, e:b} : null;
 }
 function onSel(){
-  if (comp) return;
+  if (comp){ hideSelPop(); return; }
   var r = getSel(); $('bTerm').disabled = $('bPass').disabled = !r;
+  if (r && document.activeElement === src && !selDrag) showSelPop(r); else hideSelPop();
   if (r){ var w = W.source.slice(r.s, r.e).trim().split(/\s+/).length; $('selInfo').textContent = T('Selected {n} words. Choose a note type.', {n:w}); }
   else $('selInfo').textContent = T('Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.');
 }
@@ -1710,6 +1792,37 @@ function setKind(k){
   else { if (!t.value && g.value) t.value = g.value; t.hidden = false; g.hidden = true; }
   ciBox.grow();
 }
+/* ---------- note buttons at the selection ----------
+   Shown just above the first selected line (below the last one on touch screens, where the phone's
+   own copy/paste bar sits above, or when there is no room above), lined up with where the
+   selection starts. Positions come from the mirror, which holds the same text as the text box. */
+var selDrag = false, selOff = null;   /* selOff: the selection the author dismissed with Escape */
+function mirrorRects(s, e){
+  var w = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT), acc = 0, rg = document.createRange(), started = false;
+  for (var n; (n = w.nextNode());){
+    if (!started && acc + n.length > s){ rg.setStart(n, s - acc); started = true; }
+    if (started && acc + n.length >= e){ rg.setEnd(n, e - acc); return Array.prototype.filter.call(rg.getClientRects(), function(r){ return r.width > 0; }); }
+    acc += n.length;
+  }
+  return [];
+}
+function showSelPop(r){
+  var P = $('selPop'), rs = mirrorRects(r.s, r.e);
+  if (selOff && selOff.s === r.s && selOff.e === r.e){ P.hidden = true; return; }
+  selOff = null;
+  if (!rs.length){ P.hidden = true; return; }
+  P.hidden = false;
+  var wr = P.parentNode.getBoundingClientRect(), first = rs[0], last = rs[rs.length - 1];
+  var ph = P.offsetHeight, pw = P.offsetWidth, rtl = getComputedStyle(src).direction === 'rtl';
+  var barB = $('srcbar').getBoundingClientRect().bottom, touch = window.matchMedia('(pointer: coarse)').matches;
+  var top = first.top - ph - 6;
+  if (touch || top < barB + 2) top = last.bottom + 6;
+  var x = rtl ? first.right - pw : first.left;
+  x = Math.max(wr.left + 4, Math.min(x, wr.right - pw - 4));
+  P.style.top = (top - wr.top) + 'px'; P.style.left = (x - wr.left) + 'px';
+}
+function hideSelPop(){ $('selPop').hidden = true; }
+
 function openComposer(kind, range, note){
   savedPos = {scroll:window.scrollY, s:src.selectionStart, e:src.selectionEnd};
   comp = {kind:kind, s:range.s, e:range.e, note:note || null};
@@ -1797,12 +1910,22 @@ function showTab(id){
 }
 
 /* ---------- work switching ---------- */
+/* The details fold shut for a work that has a title and text, and stay open for a new one. Decided
+   when a work is opened, so changing its language or form leaves the fold as the author left it. */
+var foldFor = null;
+function metaSummary(){
+  var opt = function(id){ var o = $(id).selectedOptions[0]; return o ? o.textContent.trim() : ''; };
+  var bits = [W.title.trim() || T('Untitled'), W.author.trim(), opt('mLang'), opt('mForm')].filter(Boolean);
+  if (W.preface.trim()) bits.push(T('with preface'));
+  $('metaSum').textContent = bits.join(' · ');
+}
 function loadIntoUI(){
   ensureBlockIds(W);
+  if (foldFor !== W.id){ foldFor = W.id; $('metaFold').open = !(W.title.trim() && W.source.trim()); }
   $('mTitle').value = W.title; $('mAuthor').value = W.author; $('mLang').value = W.lang; $('mForm').value = W.form; $('mOpen').value = W.openView; $('mPreface').value = W.preface;
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   [src, mirror, $('mTitle'), $('mAuthor'), $('mPreface')].forEach(function(x){ x.dir = dir; });
-  src.value = W.source; prevText = W.source; autoGrow(); pfBox.reset(); renderMirror(); renderList(); renderWorkSel(); renderStatus(); onSel();
+  src.value = W.source; prevText = W.source; metaSummary(); autoGrow(); pfBox.reset(); renderMirror(); renderList(); renderWorkSel(); renderStatus(); onSel();
 }
 function switchTo(id){
   if (comp) closeComposer(true);
@@ -1832,6 +1955,18 @@ $('backNotes').addEventListener('click', function(){
 document.addEventListener('selectionchange', function(){ if (document.activeElement === src) onSel(); });
 ['bTerm','bPass'].forEach(function(id){ $(id).addEventListener('mousedown', function(e){ e.preventDefault(); }); });
 $('bTerm').addEventListener('click', function(){ var r = getSel(); if (r) openComposer('term', r); });
+/* pressing a button at the selection must not take the focus (and so the selection) from the text */
+['mousedown','pointerdown'].forEach(function(ev){ $('selPop').addEventListener(ev, function(e){ e.preventDefault(); }); });
+$('selPop').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var r = getSel(); hideSelPop(); if (r) openComposer(b.dataset.k, r);
+});
+src.addEventListener('mousedown', function(){ selDrag = true; selOff = null; hideSelPop(); });
+document.addEventListener('mouseup', function(){ if (!selDrag) return; selDrag = false; if (document.activeElement === src) onSel(); });
+src.addEventListener('blur', hideSelPop);
+src.addEventListener('input', hideSelPop);
+src.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('selPop').hidden){ e.preventDefault(); e.stopPropagation(); selOff = getSel(); hideSelPop(); } });
+window.addEventListener('resize', function(){ if (!$('selPop').hidden) onSel(); });
 $('bPass').addEventListener('click', function(){ var r = getSel(); if (r) openComposer('passage', r); });
 document.querySelectorAll('input[name=kind]').forEach(function(r){ r.addEventListener('change', function(){ setKind(r.value); }); });
 $('cSave').addEventListener('click', saveComposer);
@@ -1841,7 +1976,8 @@ $('composer').addEventListener('keydown', function(e){
   else if (e.key === 'Escape'){ e.preventDefault(); closeComposer(); }
   else if (e.key === 'Enter' && e.target.id === 'cGloss'){ e.preventDefault(); saveComposer(); }
 });
-[['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; changed(); }); });
+[['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; metaSummary(); changed(); }); });
+$('metaFold').addEventListener('toggle', function(){ if (this.open){ pfBox.grow(); } placeSide(); });
 [['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
 
@@ -2413,7 +2549,7 @@ function sampleWork(){
 function relabel(){
   applyUiLang(); linkHints(); fullLabel();
   if (!W) return;
-  renderStatus(); renderList(); renderWorkSel(); renderHere();
+  metaSummary(); renderStatus(); renderList(); renderWorkSel(); renderHere();
   if (comp) $('selInfo').textContent = T(comp.note ? 'Editing note.' : 'Writing a new note on the highlighted text.'); else onSel();
   if (!$('pRead').hidden) unresolvedBanner('rBanner'); if (!$('pPrint').hidden) unresolvedBanner('pBanner');
   placeSide();
