@@ -197,6 +197,11 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #selPop{position:absolute;z-index:4;display:flex;gap:6px;padding:5px;background:var(--e-panel);border:1px solid var(--e-acc);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.16);white-space:nowrap;}
 #selPop[hidden]{display:none;}
 #selPop .ebtn{font-size:13px;padding:4px 10px;}
+/* the Link button beside words selected in the preface or a note (fixed: those boxes can sit in the pinned side panel) */
+#lnPop{position:fixed;z-index:30;padding:4px;background:var(--e-panel);border:1px solid var(--e-acc);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.16);}
+#lnPop[hidden]{display:none;}
+#lnPop .ebtn{font-size:12.5px;padding:3px 10px;}
+#composer .lnhint{margin-top:6px;}
 /* the work's details fold into one line once filled, so the text starts near the top */
 .metafold{margin-bottom:10px;}
 .metafold>summary{cursor:pointer;color:var(--e-mut);font-size:13px;padding:4px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
@@ -204,9 +209,13 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 .metafold[open]>summary #metaSum{display:none;}
 .metafold[open]>summary{margin-bottom:6px;}
 .metafold>summary::-webkit-details-marker{display:none;}
-.metafold>summary::before{content:"▾";color:var(--e-acc);}
-.metafold:not([open])>summary::before{content:"▸";}
-html[dir=rtl] .metafold:not([open])>summary::before{content:"◂";}
+.metafold>summary{list-style:none;}
+/* the visible switch at the end of the line: Hide details when open, Edit details when folded */
+.metafold .mftog{margin-inline-start:auto;font-size:12.5px;color:var(--e-acc);border:1px solid var(--e-line);border-radius:6px;padding:1px 9px;background:var(--e-panel);white-space:nowrap;}
+.metafold>summary:hover .mftog{border-color:var(--e-acc);}
+.metafold .mftog::after{content:" ▴";}
+.metafold .mf-c::after{content:" ▾";}
+.metafold[open] .mf-c,.metafold:not([open]) .mf-o{display:none;}
 .srcwrap{position:relative;background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;}
 #src,#mirror{box-sizing:border-box;width:100%;margin:0;border:0;padding:18px 22px;font-family:"AE Frank Ruhl","Frank Ruehl CLM","Taamey Frank CLM","SBL Hebrew","Times New Roman","Liberation Serif",Georgia,serif;font-size:21px;line-height:2.05;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;letter-spacing:0;}
 #mirror{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden;}
@@ -328,7 +337,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
 
 <section id="pEdit">
   <div class="main">
-    <details class="metafold" id="metaFold" open><summary><span class="mfl">Work details</span><span id="metaSum"></span></summary>
+    <details class="metafold" id="metaFold" open><summary><span class="mfl">Work details</span><span id="metaSum"></span><span class="mftog mf-o">Hide details</span><span class="mftog mf-c">Edit details</span></summary>
     <div class="meta">
       <label>Title<input id="mTitle"></label>
       <label>Author<input id="mAuthor"></label>
@@ -337,14 +346,12 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <label>Reader opens with<select id="mOpen"><option value="annotated">Notes visible</option><option value="clean">Clean text</option></select></label>
       <label class="wide">Preface (optional)<textarea id="mPreface" rows="2" aria-describedby="mPrefaceMore"></textarea></label>
       <div class="pfhint" id="mPrefaceMore" hidden>The preface is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
-      <div class="lnrow"><button class="ebtn sm" id="pfLink" type="button">Link…</button><span class="hint lnhint"></span></div>
+      <div class="lnrow"><span class="hint lnhint"></span></div>
     </div>
     </details>
     <div class="srcbar" id="srcbar">
       <span class="lbl">Text</span>
-      <button class="ebtn" id="bTerm" type="button" disabled>Define term</button>
-      <button class="ebtn" id="bPass" type="button" disabled>Interpret passage</button>
-      <span id="selInfo">Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.</span>
+      <span id="selInfo"></span>
     </div>
     <div class="srcwrap"><div id="mirror" aria-hidden="true"></div><textarea id="src" spellcheck="false" aria-label="Source text"></textarea>
       <div id="selPop" role="toolbar" aria-label="Note type" hidden><button class="ebtn" type="button" data-k="term">Define term</button><button class="ebtn" type="button" data-k="passage">Interpret passage</button></div></div>
@@ -359,7 +366,8 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
       <input id="cGloss" aria-label="Short definition" placeholder="Short definition">
       <textarea id="cInterp" aria-label="Interpretation" placeholder="Interpretation" aria-describedby="cInterpMore"></textarea>
       <div class="pfhint" id="cInterpMore" hidden>The interpretation is longer than the box. Scroll inside it, or drag its corner to make it bigger.</div>
-      <div class="row"><button class="ebtn pri" id="cSave" type="button">Save note</button><button class="ebtn" id="cCancel" type="button">Cancel</button><button class="ebtn" id="cLink" type="button">Link…</button><span class="hint">Ctrl/⌘+Enter saves · Esc cancels</span></div>
+      <div class="row"><button class="ebtn pri" id="cSave" type="button">Save note</button><button class="ebtn" id="cCancel" type="button">Cancel</button><span class="hint">Ctrl/⌘+Enter saves · Esc cancels</span></div>
+      <div class="hint lnhint lnshort"></div>
     </div>
     <div id="listWrap"><h3>Notes <span id="nCount"></span></h3>
     <ol id="noteList"></ol>
@@ -392,6 +400,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <div class="framebox"><iframe id="fPrint" title="A4 print preview"></iframe></div>
 </section>
 
+<div id="lnPop" role="toolbar" aria-label="Link" hidden><button class="ebtn" type="button"></button></div>
 <dialog id="dlg"><h2 id="dT"></h2><div id="dB"></div><div class="row" id="dA"></div></dialog>
 
 <script id="core-js">
@@ -1022,7 +1031,12 @@ var HE = {
 "Text": "טקסט",
 "Define term": "הגדרה למילה",
 "Interpret passage": "פירוש לקטע",
-"Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.": "סמנו קטע כלשהו בטקסט ובחרו סוג הערה. שורה ריקה פותחת בית או פסקה חדשים.",
+"Select words in the text: the note buttons appear beside them (from the keyboard, Tab reaches them). A blank line starts a new stanza or paragraph.": "סמנו מילים בטקסט: כפתורי ההערה יופיעו לידן (מהמקלדת, Tab מגיע אליהם). שורה ריקה פותחת בית או פסקה חדשים.",
+"Hide details": "הסתרת הפרטים",
+"Edit details": "עריכת הפרטים",
+"Link": "קישור",
+"To link words, select them (or press {k}).": "לקישור מילים, סמנו אותן (או הקישו {k}).",
+"Edit link…": "עריכת קישור…",
 "Source text": "הטקסט",
 "Note type": "סוג ההערה",
 "Short definition": "הגדרה קצרה",
@@ -1101,8 +1115,7 @@ var HE = {
 "Writing a new note on the highlighted text.": "כתיבת הערה חדשה על הטקסט המסומן.",
 "{n} notes need review in Edit and are left out of this preview.": "{n} הערות דורשות בדיקה בעריכה, ולכן אינן מוצגות כאן.",
 "{n} notes need review in Edit and are left out of this preview.#1": "הערה אחת דורשת בדיקה בעריכה, ולכן אינה מוצגת כאן.",
-"To link words: select them, then Link… or {k}. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.": "לקישור מילים: סמנו אותן ולחצו קישור… או {k}. לשינוי או להסרה של קישור: שימו בו את הסמן ועשו אותו דבר. כתובת אינטרנט מוקלדת (https://… או www.…) הופכת לקישור מעצמה.",
-"Add, change or remove a link ({k})": "הוספה, שינוי או הסרה של קישור ({k})",
+"To link words, select them: a Link button appears beside them (or press {k}). To change or remove a link, click inside it. Typed web addresses (https://… or www.…) become links by themselves.": "לקישור מילים, סמנו אותן: כפתור קישור יופיע לידן (או הקישו {k}). לשינוי או להסרה של קישור, לחצו בתוכו. כתובת אינטרנט מוקלדת (https://… או www.…) הופכת לקישור מעצמה.",
 "Edit link": "עריכת קישור",
 "Add link": "הוספת קישור",
 "Words shown": "המילים המוצגות",
@@ -1778,10 +1791,10 @@ function getSel(){
 }
 function onSel(){
   if (comp){ hideSelPop(); return; }
-  var r = getSel(); $('bTerm').disabled = $('bPass').disabled = !r;
+  var r = getSel();
   if (r && document.activeElement === src && !selDrag) showSelPop(r); else hideSelPop();
   if (r){ var w = W.source.slice(r.s, r.e).trim().split(/\s+/).length; $('selInfo').textContent = T('Selected {n} words. Choose a note type.', {n:w}); }
-  else $('selInfo').textContent = T('Select any span of the text, then choose a note type. A blank line starts a new stanza or paragraph.');
+  else $('selInfo').textContent = T('Select words in the text: the note buttons appear beside them (from the keyboard, Tab reaches them). A blank line starts a new stanza or paragraph.');
 }
 var savedPos = null;
 function setKind(k){
@@ -1836,7 +1849,6 @@ function openComposer(kind, range, note){
   $('cGloss').value = note && note.kind === 'term' ? note.body : '';
   $('cInterp').value = note && note.kind === 'passage' ? note.body : '';
   setKind(kind); ciBox.reset();
-  $('bTerm').disabled = $('bPass').disabled = true;
   $('selInfo').textContent = T(note ? 'Editing note.' : 'Writing a new note on the highlighted text.');
   renderMirror(); renderList();
   (kind === 'term' ? $('cGloss') : $('cInterp')).focus({preventScroll:true});
@@ -1953,8 +1965,6 @@ $('backNotes').addEventListener('click', function(){
   b.hidden = true; if (li){ li.scrollIntoView({block:'center', behavior:'smooth'}); li.focus({preventScroll:true}); }
 });
 document.addEventListener('selectionchange', function(){ if (document.activeElement === src) onSel(); });
-['bTerm','bPass'].forEach(function(id){ $(id).addEventListener('mousedown', function(e){ e.preventDefault(); }); });
-$('bTerm').addEventListener('click', function(){ var r = getSel(); if (r) openComposer('term', r); });
 /* pressing a button at the selection must not take the focus (and so the selection) from the text */
 ['mousedown','pointerdown'].forEach(function(ev){ $('selPop').addEventListener(ev, function(e){ e.preventDefault(); }); });
 $('selPop').addEventListener('click', function(e){
@@ -1963,11 +1973,18 @@ $('selPop').addEventListener('click', function(e){
 });
 src.addEventListener('mousedown', function(){ selDrag = true; selOff = null; hideSelPop(); });
 document.addEventListener('mouseup', function(){ if (!selDrag) return; selDrag = false; if (document.activeElement === src) onSel(); });
-src.addEventListener('blur', hideSelPop);
+/* the buttons are the only way to start a note, so the keyboard reaches them: Tab from the text goes to the
+   first one, Escape comes back to the text with the selection kept, leaving them hides them */
+src.addEventListener('blur', function(e){ if (!$('selPop').contains(e.relatedTarget)) hideSelPop(); });
+$('selPop').addEventListener('focusout', function(e){ if (!this.contains(e.relatedTarget) && e.relatedTarget !== src) hideSelPop(); });
+$('selPop').addEventListener('keydown', function(e){ if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); src.focus(); } });
+src.addEventListener('keydown', function(e){
+  if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || $('selPop').hidden) return;
+  e.preventDefault(); $('selPop').querySelector('button').focus();
+});
 src.addEventListener('input', hideSelPop);
 src.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('selPop').hidden){ e.preventDefault(); e.stopPropagation(); selOff = getSel(); hideSelPop(); } });
 window.addEventListener('resize', function(){ if (!$('selPop').hidden) onSel(); });
-$('bPass').addEventListener('click', function(){ var r = getSel(); if (r) openComposer('passage', r); });
 document.querySelectorAll('input[name=kind]').forEach(function(r){ r.addEventListener('change', function(){ setKind(r.value); }); });
 $('cSave').addEventListener('click', saveComposer);
 $('cCancel').addEventListener('click', function(){ closeComposer(); });
@@ -1986,8 +2003,7 @@ $('bUndo').addEventListener('click', doUndo);
    reader). Ctrl+K on Windows/Linux, Cmd+K on Mac (either works anywhere), or the Link… buttons. The poem text never links. */
 var LINK_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
 function linkHints(){
-  document.querySelectorAll('.lnhint').forEach(function(h){ h.textContent = T('To link words: select them, then Link… or {k}. To change or remove a link, put the cursor in it and do the same. Typed web addresses (https://… or www.…) become links by themselves.', {k:LINK_KEY}); });
-  $('pfLink').title = $('cLink').title = T('Add, change or remove a link ({k})', {k:LINK_KEY});
+  document.querySelectorAll('.lnhint').forEach(function(h){ h.textContent = h.classList.contains('lnshort') ? T('To link words, select them (or press {k}).', {k:LINK_KEY}) : T('To link words, select them: a Link button appears beside them (or press {k}). To change or remove a link, click inside it. Typed web addresses (https://… or www.…) become links by themselves.', {k:LINK_KEY}); });
 }
 /* note lists show linked words underlined (address on hover) instead of the raw [words](address) */
 function showBody(box, text){
@@ -2047,9 +2063,63 @@ function openLink(f){
   d.showModal();
   (words ? uIn : tIn).focus();
 }
-['pfLink','cLink'].forEach(function(id){ $(id).addEventListener('mousedown', function(e){ e.preventDefault(); }); });
-$('pfLink').addEventListener('click', function(){ openLink($('mPreface')); });
-$('cLink').addEventListener('click', function(){ openLink($('cGloss').hidden ? $('cInterp') : $('cGloss')); });
+/* A small Link button beside words selected in the preface or a note, and Edit link with the cursor inside
+   a link. Placed from a hidden copy of the box (same font, width and wrapping) that finds where the
+   selection starts. Tab reaches it; Escape hides it for that selection. */
+var lnField = null, lnOff = null;
+function caretAt(f, pos){
+  var cs = getComputedStyle(f), d = document.createElement('div'), sp = document.createElement('span');
+  ['boxSizing','width','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderStyle','fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','wordSpacing','lineHeight','textIndent','tabSize','direction','textAlign'].forEach(function(k){ d.style[k] = cs[k]; });
+  Object.assign(d.style, {position:'absolute', visibility:'hidden', top:'0', left:'0', overflow:'hidden', whiteSpace:f.tagName === 'INPUT' ? 'pre' : 'pre-wrap', overflowWrap:'break-word'});
+  if (f.tagName !== 'INPUT') d.style.width = f.clientWidth + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) + 'px';
+  d.textContent = f.value.slice(0, pos); sp.textContent = f.value.slice(pos) || '.'; d.appendChild(sp);
+  document.body.appendChild(d);
+  var dr = d.getBoundingClientRect(), r = sp.getClientRects()[0] || sp.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  var rtl = cs.direction === 'rtl', x = (rtl ? r.right : r.left) - dr.left;
+  d.remove();
+  return {x:fr.left + x - f.scrollLeft, top:fr.top + r.top - dr.top - f.scrollTop, h:r.height, f:fr, rtl:rtl};
+}
+function linkHere(f){
+  var v = f.value, a = f.selectionStart, b = f.selectionEnd;
+  var hit = AE.findLinks(v).filter(function(k){ return a === b ? a > k.s && a < k.e : a < k.e && b > k.s; })[0];
+  if (hit) return 'edit';
+  return a !== b && v.slice(a, b).trim() ? 'add' : null;
+}
+function hideLnPop(){ $('lnPop').hidden = true; }
+function showLnPop(){
+  var f = linkField(), P = $('lnPop');
+  if (!f || $('dlg').open){ if (!P.contains(document.activeElement)) hideLnPop(); return; }
+  var k = linkHere(f);
+  if (!k || (lnOff && lnOff.f === f && lnOff.a === f.selectionStart && lnOff.b === f.selectionEnd)){ hideLnPop(); return; }
+  lnOff = null; lnField = f;
+  var B = P.querySelector('button'); B.textContent = T(k === 'edit' ? 'Edit link…' : 'Link…');
+  B.title = T(k === 'edit' ? 'Edit link…' : 'Link…') + ' (' + LINK_KEY + ')'; P.setAttribute('aria-label', T('Link'));
+  P.hidden = false;
+  var c = caretAt(f, f.selectionStart), ph = P.offsetHeight, pw = P.offsetWidth;
+  var y = Math.max(c.f.top, Math.min(c.top, c.f.bottom - c.h));   /* the line, kept inside the box when scrolled away */
+  var top = y - ph - 4;
+  if (top < document.querySelector('header.bar').getBoundingClientRect().bottom + 2) top = y + c.h + 4;
+  var x = c.rtl ? c.x - pw : c.x;
+  x = Math.max(4, Math.min(x, document.documentElement.clientWidth - pw - 4));
+  P.style.top = top + 'px'; P.style.left = x + 'px';
+}
+['mousedown','pointerdown'].forEach(function(ev){ $('lnPop').addEventListener(ev, function(e){ e.preventDefault(); }); });
+$('lnPop').addEventListener('click', function(){ var f = lnField; hideLnPop(); if (f){ f.focus({preventScroll:true}); openLink(f); } });
+$('lnPop').addEventListener('keydown', function(e){ if (e.key === 'Escape' && lnField){ e.preventDefault(); e.stopPropagation(); lnField.focus({preventScroll:true}); } });
+$('lnPop').addEventListener('focusout', function(e){ if (e.relatedTarget !== lnField) hideLnPop(); });
+['mPreface','cGloss','cInterp'].forEach(function(id){
+  var f = $(id);
+  ['select','keyup','mouseup','focus','input'].forEach(function(ev){ f.addEventListener(ev, showLnPop); });
+  f.addEventListener('blur', function(e){ if (!$('lnPop').contains(e.relatedTarget)) hideLnPop(); });
+  f.addEventListener('keydown', function(e){
+    if ($('lnPop').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); lnOff = {f:f, a:f.selectionStart, b:f.selectionEnd}; hideLnPop(); }
+    else if (e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); $('lnPop').querySelector('button').focus(); }
+  });
+});
+document.addEventListener('selectionchange', function(){ if (linkField()) showLnPop(); });
+window.addEventListener('scroll', function(){ if (!$('lnPop').hidden) showLnPop(); }, true);
+window.addEventListener('resize', function(){ if (!$('lnPop').hidden) showLnPop(); });
 document.addEventListener('keydown', function(e){
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.key.toLowerCase() === 'k' || e.code === 'KeyK')) return;
   var f = linkField(); if (!f) return;
