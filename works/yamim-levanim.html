@@ -27,11 +27,46 @@ body{margin:0;font-family:var(--serif);}
 /* the preface: labelled in the piece's language, smaller, with a rule on its inline-start side, so it never reads as part of the text */
 .ae-pfw{max-width:34rem;margin:0 0 2.6rem;padding-inline-start:1rem;border-inline-start:2px solid var(--rule);}
 .ae-pfl{margin:0 0 .4rem;font:600 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--muted);}
-.ae-preface{font-size:1rem;line-height:1.7;color:var(--ink);opacity:.82;}
+.ae-preface{font-size:calc(1rem * var(--ae-z,1));line-height:1.7;color:var(--ink);opacity:.82;}
 .ae-preface p{margin:0 0 .7em;}
 .ae-preface p:last-child{margin-bottom:0;}
+/* a long preface shows its first lines, fading out, and a button to read the rest */
+.ae-pfw.ae-cut .ae-preface{overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);}
+.ae-pfmore{margin-top:.5rem;font:.85rem system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:none;border:1px solid var(--mark);border-radius:999px;color:var(--ink);padding:.25rem .8rem;cursor:pointer;}
+.ae-pfmore:hover{border-color:var(--accent);color:var(--accent);}
+.ae-pfmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ae-pfmore[hidden]{display:none;}
+/* text size for the reader: a small and a large letter */
+.ae-size{display:inline-flex;align-items:center;border:1px solid var(--mark);border-radius:999px;padding:2px;}
+.ae-size button{-webkit-tap-highlight-color:transparent;box-sizing:border-box;min-width:1.9rem;height:1.6rem;padding:0 .45rem;border:0;border-radius:999px;background:none;color:var(--muted);font-family:var(--serif);line-height:1;cursor:pointer;}
+.ae-size button:first-child{font-size:.8rem;}
+.ae-size button:last-child{font-size:1.15rem;}
+.ae-size button:hover:not(:disabled){color:var(--accent);}
+.ae-size button:disabled{opacity:.35;cursor:default;}
+.ae-size button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 /* the "?" beside the view switch and its short how-to-read panel */
-.ae-tools{position:relative;display:flex;align-items:center;gap:.5rem;}
+.ae-tools{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;}
+/* "All notes": a pill beside the view switch, and a panel over the page edge (the whole screen on a phone) */
+.ae-lb{-webkit-tap-highlight-color:transparent;font:0.85rem/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:none;border:1px solid var(--mark);border-radius:999px;color:var(--muted);padding:.4rem .85rem;cursor:pointer;}
+.ae-lb:hover,.ae-lb[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
+.ae-lb:focus-visible,.ae-lq:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html.ae-clean .ae-lb{display:none;}
+.ae-list{position:fixed;z-index:25;top:0;bottom:0;inset-inline-end:0;box-sizing:border-box;width:min(27rem,100vw);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-inline-start:1px solid var(--rule);box-shadow:0 0 28px rgba(0,0,0,.16);padding:1.1rem 1.3rem 3rem;font-size:calc(1rem * var(--ae-z,1));line-height:1.6;}
+.ae-list[hidden]{display:none;}
+.ae-list:focus{outline:none;}
+.ae-list h2{margin:0 0 .6rem;padding-inline-end:2rem;font:600 1rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);}
+.ae-list h3{margin:1.1rem 0 .35rem;font:600 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--muted);}
+.ae-list ol{list-style:none;margin:0;padding:0;}
+.ae-list .ae-x{position:absolute;inset-inline-end:.5rem;top:.6rem;border:0;background:none;color:var(--muted);font:1.3rem/1 system-ui,Arial,sans-serif;cursor:pointer;padding:.3rem .5rem;}
+.ae-li{padding:.45rem .5rem .5rem;margin:0 -.5rem;border-radius:4px;cursor:pointer;}
+.ae-li+.ae-li{border-top:1px solid var(--rule);}
+@media (hover:hover){.ae-li:hover{background:var(--hl);}}
+.ae-lq{display:block;width:100%;text-align:start;font:inherit;color:var(--ink);background:none;border:0;padding:0;margin:0 0 .15rem;cursor:pointer;}
+.ae-k-passage .ae-lq{color:var(--muted);font-size:.92em;}
+.ae-lt{font-weight:600;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--muted);text-decoration-thickness:1.5px;text-underline-offset:.45em;text-decoration-skip-ink:none;}
+.ae-lm{display:inline-block;vertical-align:-.1em;box-sizing:border-box;width:.95rem;height:.95rem;margin-inline-end:.4rem;border:1px solid var(--muted);border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .15rem,transparent .16rem);}
+.ae-lb2 p{margin:0 0 .4em;}
+.ae-lb2 p:last-child{margin-bottom:0;}
 .ae-hb{-webkit-tap-highlight-color:transparent;box-sizing:border-box;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--mark);border-radius:50%;background:none;color:var(--muted);font:600 .85rem/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;}
 .ae-hb:hover,.ae-hb[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
 .ae-hb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -45,7 +80,7 @@ body{margin:0;font-family:var(--serif);}
 .ae-a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .ae-body{position:relative;display:grid;grid-template-columns:minmax(0,36rem);}
 @media (min-width:60rem){.ae-body{grid-template-columns:minmax(0,35rem) minmax(0,19rem);column-gap:3.5rem;}}
-.ae-src{font-size:1.3rem;line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
+.ae-src{font-size:calc(1.3rem * var(--ae-z,1));line-height:2.1;padding-inline-start:1.9rem;min-width:0;}
 .ae-blk{margin:0 0 1.7em;}
 .ae-line{position:relative;white-space:pre-wrap;overflow-wrap:break-word;padding-inline-start:1.5em;text-indent:-1.5em;}
 .t{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--muted);text-decoration-thickness:1.5px;text-underline-offset:.55em;text-decoration-skip-ink:none;cursor:help;border-radius:2px;}
@@ -58,14 +93,15 @@ html:not([lang=he]) .t{text-underline-offset:.32em;}
 .p-on{background:var(--hl2);-webkit-box-decoration-break:clone;box-decoration-break:clone;}
 .ae-pm{position:absolute;inset-inline-start:-1.9rem;top:0;height:2.1em;display:flex;align-items:center;text-indent:0;-webkit-user-select:none;user-select:none;}
 .ae-prose .ae-line{padding-inline-start:0;text-indent:0;}
-.ae-pmb{box-sizing:border-box;min-width:1.1rem;height:1.1rem;padding:0 .2rem;border:1px solid var(--mark);border-radius:999px;background:transparent;color:var(--muted);font:600 .6rem/1 system-ui,-apple-system,Arial,sans-serif;cursor:pointer;position:relative;}
-.ae-pmb:empty::before{content:"";display:block;width:.3rem;height:.3rem;border-radius:50%;background:currentColor;margin:auto;}
+.ae-pmb{box-sizing:border-box;min-width:1.15rem;height:1.15rem;padding:0 .2rem;border:1px solid var(--muted);border-radius:999px;background:transparent;color:var(--accent);font:600 .6rem/1 system-ui,-apple-system,Arial,sans-serif;cursor:pointer;position:relative;}
+.ae-pmb:empty::before{content:"";display:block;width:.34rem;height:.34rem;border-radius:50%;background:currentColor;margin:auto;}
 .ae-pmb::after{content:"";position:absolute;inset:-.55rem;}
 .ae-pm.ae-st .ae-pmb::after{inset:-.1rem -.55rem;}
-.ae-pmb:hover{border-color:var(--accent);color:var(--accent);}
+.ae-pmb:hover,.ae-pmb.ae-lit{border-color:var(--accent);color:var(--accent);background:var(--hl2);}
 .ae-pmb[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--paper);}
 .ae-com{position:relative;min-width:0;}
 .ae-card{position:absolute;inset-inline:0;background:var(--card);border-inline-start:2px solid var(--accent);padding:.75rem 1rem .8rem;font-size:1rem;line-height:1.7;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.ae-card,.ae-pop{font-size:calc(1rem * var(--ae-z,1)) !important;}
 .ae-card:focus{outline:none;}
 .ae-card p{margin:0 0 .6em;}
 .ae-card .ae-q{color:var(--muted);font-size:.92rem;margin:0 0 .45em;padding-inline-end:1.6rem;}
@@ -130,11 +166,15 @@ var LBL = {
   he:{clean:'הטקסט בלבד',annotated:'עם פירושים',view:'תצוגה',close:'סגירה',back:'חזרה לטקסט',interp:'פירוש',def:'הגדרה',open:'פירוש ל־',stanza:'בית',para:'פסקה',q1:'«',q2:'»',marks:'אבגדהוזחטיכלמנסעפצקרשת',
     preface:'הקדמה',guide:'איך קוראים',gTermH:'מילה עם קו מנוקד: ריחוף מציג את ההגדרה, לחיצה משאירה אותה פתוחה.',gTermT:'מילה עם קו מנוקד: הקשה מציגה את ההגדרה.',
     gPassH:'עיגול קטן בשוליים: לחיצה פותחת פירוש לקטע ומסמנת אותו בטקסט.',gPassT:'עיגול קטן בשוליים: הקשה פותחת פירוש לקטע, אחרי ה{b}. «{back}» מחזיר למקום.',
-    gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.'},
+    gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.',
+    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'קיצור ההקדמה',
+    all:'כל הפירושים',gList:'«{all}» מציג את כל ההגדרות והפירושים לפי הסדר; בחירה באחד מהם מובילה למקומו.',Stanza:'בית',Para:'פסקה'},
   en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz',
     preface:'Preface',guide:'How to read',gTermH:'Dotted underline: hover to see the definition; click to keep it open.',gTermT:'Dotted underline: tap to see the definition.',
     gPassH:'Small circle in the margin: click to open a note on the passage and mark it in the text.',gPassT:'Small circle in the margin: tap to open a note on the passage, after the {b}. “{back}” returns to your place.',
-    gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.'}
+    gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.',
+    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Shorten the preface',
+    all:'All notes',gList:'“{all}” lists every definition and note in order; choose one to go to its place.',Stanza:'Stanza',Para:'Paragraph'}
 };
 AE.labels = LBL;
 function el(tag, attrs, kids){
@@ -224,14 +264,24 @@ function renderReader(d, P){
   var bC = el('button', {type:'button', 'aria-pressed':'false', text:L.clean});
   var bA = el('button', {type:'button', 'aria-pressed':'false', text:L.annotated});
   var hb = null, help = null;
+  var zS = el('button', {type:'button', 'aria-label':L.smaller, title:L.smaller, text:L.letter});
+  var zB = el('button', {type:'button', 'aria-label':L.bigger, title:L.bigger, text:L.letter});
+  var size = el('div', {class:'ae-size', role:'group', 'aria-label':L.size}, [zS, zB]);
+  var lb = null, lst = null;
   if (P.notes.length){
     hb = el('button', {type:'button', class:'ae-hb', 'aria-label':L.guide, title:L.guide, 'aria-expanded':'false', 'aria-controls':'ae-help', text:'?'});
     help = el('div', {class:'ae-help', id:'ae-help', role:'note', hidden:true});
-    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), hb, help]));
-  }
+    lb = el('button', {type:'button', class:'ae-lb', 'aria-expanded':'false', 'aria-controls':'ae-list', 'aria-haspopup':'dialog', text:L.all});
+    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), lb, hb, size, help]));
+  } else head.appendChild(el('div', {class:'ae-tools'}, [size]));
   wrap.appendChild(head);
-  if (d.preface && d.preface.trim()) wrap.appendChild(el('section', {class:'ae-pfw', 'aria-label':L.preface},
-    [el('p', {class:'ae-pfl', 'aria-hidden':'true', text:L.preface}), el('div', {class:'ae-preface'}, bodyNodes(d.preface))]));
+  var pfw = null, pfx = null, pfb = null;
+  if (d.preface && d.preface.trim()){
+    pfx = el('div', {class:'ae-preface', id:'ae-pf'}, bodyNodes(d.preface));
+    pfb = el('button', {type:'button', class:'ae-pfmore', 'aria-controls':'ae-pf', 'aria-expanded':'false', hidden:true});
+    pfw = el('section', {class:'ae-pfw', 'aria-label':L.preface}, [el('p', {class:'ae-pfl', 'aria-hidden':'true', text:L.preface}), pfx, pfb]);
+    wrap.appendChild(pfw);
+  }
   var body = el('main', {class:'ae-body'}), src = el('div', {class:'ae-src'}), com = el('aside', {class:'ae-com'});
   body.appendChild(src); body.appendChild(com); wrap.appendChild(body);
   var markerBtn = {}, blockEls = [];
@@ -470,6 +520,7 @@ function renderReader(d, P){
     if (terms.length) ul.appendChild(el('li', {text:sub(mouse ? L.gTermH : L.gTermT)}));
     if (pass.length) ul.appendChild(el('li', {text:sub(mouse ? L.gPassH : L.gPassT)}));
     ul.appendChild(el('li', {text:sub(L.gView)}));
+    ul.appendChild(el('li', {text:L.gList.replace('{all}', L.all)}));
     if (mouse) ul.appendChild(el('li', {text:L.gEsc}));
     help.textContent = ''; help.appendChild(ul); help.hidden = false; hb.setAttribute('aria-expanded', 'true');
   }
@@ -479,8 +530,71 @@ function renderReader(d, P){
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && helpOpen()){ e.preventDefault(); e.stopImmediatePropagation(); closeHelp(true); } }, true);
   }
 
+  /* "All notes": every definition and passage note in reading order, under its stanza or paragraph.
+     Each one shows the mark it has in the text; choosing it closes the list and opens the note in place. */
+  function listOpen(){ return lst && !lst.hidden; }
+  function closeList(refocus){ if (!listOpen()) return; lst.hidden = true; lb.setAttribute('aria-expanded', 'false'); if (refocus) lb.focus({preventScroll:true}); }
+  function buildList(){
+    var x = el('button', {type:'button', class:'ae-x', 'aria-label':L.close, text:'×'});
+    x.addEventListener('click', function(){ closeList(true); });
+    lst = el('div', {class:'ae-list', id:'ae-list', role:'dialog', 'aria-label':L.all, tabindex:'-1', hidden:true}, [x, el('h2', {text:L.all})]);
+    var unit = d.form === 'prose' ? L.Para : L.Stanza, ol = null, blk = -1;
+    P.notes.forEach(function(n){
+      if (n.sb !== blk){ blk = n.sb; lst.appendChild(el('h3', {text:unit + ' ' + (blk + 1)})); ol = el('ol'); lst.appendChild(ol); }
+      var go = el('button', {type:'button', class:'ae-lq', 'data-id':n.id});
+      if (n.kind === 'term') go.appendChild(el('span', {class:'ae-lt', text:n.quote.replace(/\s+/g, ' ')}));
+      else { go.appendChild(el('span', {class:'ae-lm', 'aria-hidden':'true'})); go.appendChild(document.createTextNode(n.sb !== n.eb ? startQ(n.quote, L) + ' – ' + endQ(n.quote, L) : shortQ(n.quote, L))); }
+      go.setAttribute('aria-label', (n.kind === 'term' ? L.def + ': ' : L.open) + (n.kind === 'term' ? n.quote.replace(/\s+/g, ' ') : shortQ(n.quote, L)));
+      ol.appendChild(el('li', {class:'ae-li ae-k-' + n.kind, 'data-id':n.id}, [go, el('div', {class:'ae-lb2'}, bodyNodes(n.body))]));
+    });
+    lst.addEventListener('click', function(e){
+      e.stopPropagation();
+      var li = e.target.closest && e.target.closest('.ae-li');
+      if (!li || (e.target.closest('a'))) return;
+      goNote(li.getAttribute('data-id'));
+    });
+    wrap.appendChild(lst);
+  }
+  function goNote(id){
+    var n = byId[id];
+    closeList(false); hidePop(false);
+    if (n.kind === 'passage'){
+      var b = markerBtn[id];
+      b.scrollIntoView({block:'center'});
+      if (openId !== id) openPassage(id);
+      return;
+    }
+    var sp = src.querySelector('.t[data-ts~="' + id + '"]');
+    if (!sp) return;
+    sp.scrollIntoView({block:'center'});
+    sp.focus({preventScroll:true});
+    showPop(sp, [id], true);
+  }
+  if (lb){
+    lb.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (listOpen()){ closeList(false); return; }
+      if (!lst) buildList();
+      closeHelp(false); hidePop(false);
+      lst.hidden = false; lb.setAttribute('aria-expanded', 'true'); lst.focus({preventScroll:true});
+    });
+    document.addEventListener('click', function(e){ if (listOpen() && !lst.contains(e.target)) closeList(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && listOpen()){ e.preventDefault(); e.stopImmediatePropagation(); closeList(true); } }, true);
+  }
+
+  /* hovering any words of a passage lights its margin circle, so a reader sees which lines have a note */
+  function lit(e, on){
+    if (clean) return;
+    var sp = e.target.closest && e.target.closest('[data-p]'); if (!sp) return;
+    if (!on && e.relatedTarget && sp.contains(e.relatedTarget)) return;
+    ids(sp, 'data-p').forEach(function(id){ if (markerBtn[id]) markerBtn[id].classList.toggle('ae-lit', on); });
+  }
+  src.addEventListener('mouseover', function(e){ lit(e, true); });
+  src.addEventListener('mouseout', function(e){ lit(e, false); });
+
   function setView(v){
     clean = v === 'clean';
+    closeList(false);
     html.classList.toggle('ae-clean', clean);
     bC.setAttribute('aria-pressed', String(clean)); bA.setAttribute('aria-pressed', String(!clean));
     hidePop(false); closePassage(false);
@@ -500,6 +614,43 @@ function renderReader(d, P){
     srcW = w;
   }).observe(src);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutMarkers);
+  /* Text size: five steps, the choice kept in this browser (all pages from the same site share it). */
+  var ZS = [0.85, 1, 1.15, 1.3, 1.5], ZK = 'annotated-edition.reader.size', zi = 1;
+  try { var zv = parseInt(localStorage.getItem(ZK), 10); if (zv >= 0 && zv < ZS.length) zi = zv; } catch(e){}
+  function setSize(i, keep){
+    zi = Math.max(0, Math.min(ZS.length - 1, i));
+    html.style.setProperty('--ae-z', String(ZS[zi]));
+    zS.disabled = zi === 0; zB.disabled = zi === ZS.length - 1;
+    if (keep) try { localStorage.setItem(ZK, String(zi)); } catch(e){}
+    hidePop(false); layoutMarkers(); fitPreface();
+    if (openId && card && wideMQ.matches){ var b = markerBtn[openId]; if (b) card.style.top = Math.max(0, b.getBoundingClientRect().top - com.getBoundingClientRect().top - 6) + 'px'; }
+  }
+  zS.addEventListener('click', function(){ setSize(zi - 1, true); });
+  zB.addEventListener('click', function(){ setSize(zi + 1, true); });
+
+  /* A preface longer than about nine lines shows its first five and a button for the rest, so the
+     text itself is on the first screen. Print always has the whole preface. */
+  var pfOpen = false;
+  function fitPreface(){
+    if (!pfx) return;
+    pfw.classList.remove('ae-cut'); pfx.style.maxHeight = '';
+    var lh = parseFloat(getComputedStyle(pfx).lineHeight) || 0;
+    if (!lh) return;
+    var long = pfx.scrollHeight > lh * 9.5;
+    pfb.hidden = !long;
+    if (long && !pfOpen){ pfw.classList.add('ae-cut'); pfx.style.maxHeight = Math.round(lh * 5) + 'px'; }
+    pfb.setAttribute('aria-expanded', String(long && pfOpen));
+    pfb.textContent = pfOpen ? L.pfLess : L.pfMore;
+  }
+  if (pfx){
+    pfb.addEventListener('click', function(){ pfOpen = !pfOpen; fitPreface(); layoutMarkers(); if (!pfOpen) pfw.scrollIntoView({block:'nearest'}); });
+    pfx.addEventListener('focusin', function(){ if (pfw.classList.contains('ae-cut')){ pfOpen = true; fitPreface(); layoutMarkers(); } });
+    window.addEventListener('resize', fitPreface);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreface);
+  }
+  setSize(zi, false);
+  requestAnimationFrame(function(){ fitPreface(); layoutMarkers(); });
+
   api.el = wrap; api.setView = setView; api.openPassage = openPassage; api.layout = layoutMarkers;
   return api;
 }
