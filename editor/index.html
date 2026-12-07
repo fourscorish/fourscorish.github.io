@@ -948,10 +948,13 @@ var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, 
 
 /* ---------- interface language ----------
    The editor's own words: Hebrew (default) or English, chosen with the button at the end of the top
-   bar and remembered in this browser. English text is the key; HE holds its Hebrew. A key + '#1' is
+   bar and remembered in this browser. A link with ?lang=en or ?lang=he sets (and remembers) it too,
+   and opens that language's sample if a sample is open. English text is the key; HE holds its Hebrew. A key + '#1' is
    the form for exactly one ({n} = 1). A work's own language (text direction, reader labels) is separate. */
 var UI_KEY = 'annotated-edition.ui-lang', UIL = 'he';
 try { UIL = localStorage.getItem(UI_KEY) === 'en' ? 'en' : 'he'; } catch(e){}
+var URL_LANG = (/[?&]lang=(en|he)(&|$)/.exec(location.search) || [])[1];
+if (URL_LANG){ UIL = URL_LANG; try { localStorage.setItem(UI_KEY, UIL); } catch(e){} }
 var HE = {
 "Work details": "פרטי היצירה",
 "with preface": "עם הקדמה",
@@ -1081,6 +1084,8 @@ var HE = {
 "This file was written by a newer version (v{v}) of the editor. Use the newer editor to open it.": "הקובץ נכתב בגרסה חדשה יותר של העורך (גרסה {v}). פתחו אותו בעורך החדש.",
 "The file is incomplete.": "הקובץ אינו שלם.",
 "Untitled": "ללא כותרת",
+"Sample poem in English (Blake)": "שיר לדוגמה באנגלית (בלייק)",
+"Sample poem in Hebrew": "שיר לדוגמה בעברית",
 "File name": "שם הקובץ",
 "The file goes to your Downloads folder. Move it into your works folder afterwards.": "הקובץ נשמר בתיקיית ההורדות. אחר כך העבירו אותו לתיקיית העבודות שלכם.",
 "Editable work": "עבודה לעריכה",
@@ -1575,6 +1580,10 @@ function renderWorkSel(){
   var sel = $('workSel'); sel.textContent = '';
   Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }).forEach(function(w){
     var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile ? '● ' : '') + (w.title || T('Untitled')); if (w.id === W.id) o.selected = true; sel.appendChild(o);
+  });
+  [['en', 'Sample poem in English (Blake)'], ['he', 'Sample poem in Hebrew']].forEach(function(x){
+    if (findSample(x[0])) return;
+    var o = document.createElement('option'); o.value = '+sample:' + x[0]; o.textContent = '+ ' + T(x[1]); sel.appendChild(o);
   });
   sel.title = T('● = changes not saved to a file. Save them with Save.'); sel.setAttribute('aria-label', T('Open work'));
 }
@@ -2183,7 +2192,7 @@ $('wSeg').addEventListener('click', function(e){ var b = e.target.closest('butto
 $('pSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
   $('pSeg').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); printMode = b.dataset.m; refreshPrint(); });
 $('bPrint').addEventListener('click', function(){ var f = $('fPrint'); f.contentWindow.focus(); f.contentWindow.print(); });
-$('workSel').addEventListener('change', function(){ switchTo($('workSel').value); });
+$('workSel').addEventListener('change', function(){ var v = $('workSel').value; if (v.indexOf('+sample:') === 0) openSample(v.slice(8)); else switchTo(v); });
 $('bNew').addEventListener('click', function(){ var w = blankWork(); lib.works[w.id] = w; switchTo(w.id); $('mTitle').focus(); });
 $('bSave').addEventListener('click', function(){
   var h = handles[W.id], text = workText();
@@ -2423,7 +2432,7 @@ function removeWorks(ids){
   if (s){ try { localStorage.setItem(LIB_KEY, JSON.stringify(s)); } catch(e){} Object.keys(lib.works).forEach(function(k){ if (!s.works[k]) delete lib.works[k]; }); }
   if (!lib.works[W.id]){
     var rest = workList();
-    if (!rest.length){ var sw = sampleWork(); lib.works[sw.id] = sw; rest = [sw]; }
+    if (!rest.length){ var sw = sampleWork(UIL); lib.works[sw.id] = sw; rest = [sw]; }
     W = null; switchTo(rest[0].id);
   } else { renderWorkSel(); persist(); }
 }
@@ -2581,7 +2590,7 @@ window.addEventListener('storage', function(e){
   var s = readStored() || {works:{}, current:null}, mine = s.works[W.id];
   if (!mine){
     lib = s; var gone = W.title || T('Untitled'), rest = workList();
-    if (!rest.length){ var sw = sampleWork(); lib.works[sw.id] = sw; rest = [sw]; }
+    if (!rest.length){ var sw = sampleWork(UIL); lib.works[sw.id] = sw; rest = [sw]; }
     W = null; switchTo(rest[0].id);
     if (!$('dlg').open) dialog(T('Work deleted in another tab'), [T('“{t}” was deleted in another tab or window, so this tab moved to another work.', {t:gone})], [{label:T('OK'), pri:true}]);
     return;
@@ -2614,10 +2623,30 @@ window.addEventListener('resize', placeSide);
 window.addEventListener('scroll', queuePlace, {passive:true});
 if (window.ResizeObserver){ var ro = new ResizeObserver(queuePlace); ro.observe(bar); ro.observe(barA); }
 
-/* ---------- sample work (written by Claude, an AI, for this tool; labelled as such) ---------- */
-function sampleWork(){
-  var w = blankWork();
-  w.title = 'חַלּוֹן בַּבֹּקֶר'; w.author = 'Claude (בינה מלאכותית) · שיר לדוגמה'; w.lang = 'he'; w.form = 'verse';
+/* ---------- sample works ----------
+   Hebrew: poem and notes written by Claude, an AI, for this tool. English: William Blake's
+   "The Tyger" (1794, public domain), notes written by Claude. Both are labelled as such.
+   A fresh browser gets the sample in the interface language; the other one is offered in the works
+   menu, and switching the interface language while a sample is open opens the other sample.
+   Samples are only ever added, never put in place of a work. */
+var SAMPLE_AUTHOR_HE = 'Claude (בינה מלאכותית) · שיר לדוגמה';
+function sampleLang(w){ return w.sample || (w.author === SAMPLE_AUTHOR_HE ? 'he' : null); }
+function findSample(l){ var id = Object.keys(lib.works).filter(function(k){ return sampleLang(lib.works[k]) === l; })[0]; return id ? lib.works[id] : null; }
+function openSample(l){
+  var w = findSample(l);
+  if (!w){ var keep = W; w = sampleWork(l); W = keep; lib.works[w.id] = w; }
+  switchTo(w.id);
+}
+function sampleNotes(w){
+  var S = w.source;
+  function at(q, k){ var i = -1; for (var j = 0; j <= (k || 0); j++) i = S.indexOf(q, i + 1); if (i < 0) throw new Error('sample: ' + q); return i; }
+  return function add(kind, from, to, body){ var s = at(from[0], from[1]), e = to ? at(to[0], to[1]) + to[0].length : s + from[0].length;
+    var n = {id:uid('n'), kind:kind, s:s, e:e, body:body, status:'ok'}; W = w; refreshContext(n); w.notes.push(n); };
+}
+function sampleWork(l){
+  if (l === 'en') return sampleWorkEn();
+  var w = blankWork(); w.sample = 'he';
+  w.title = 'חַלּוֹן בַּבֹּקֶר'; w.author = SAMPLE_AUTHOR_HE; w.lang = 'he'; w.form = 'verse';
   w.preface = 'השיר והפירושים נכתבו כולם על ידי Claude, מודל בינה מלאכותית, כדוגמה בלבד, כדי להדגים את הכלי. הם אינם יצירה של אדם ואינם מתיימרים לפרש שירה ברצינות.\n\n' +
     '\u2066The poem and all its notes were written by Claude, an AI model, as a sample to show how the editor works. They are not the work of a human author.\u2069';
   w.source = [
@@ -2631,10 +2660,7 @@ function sampleWork(){
     'הָאוֹר נִכְנָס בְּלִי לִדְפֹּק,',
     'וְיוֹשֵׁב, כְּמוֹ אוֹרֵחַ, עַל הַמִּטָּה.'
   ].join('\n');
-  var S = w.source;
-  function at(q, k){ var i = -1; for (var j = 0; j <= (k || 0); j++) i = S.indexOf(q, i + 1); return i; }
-  function add(kind, from, to, body){ var s = at(from[0], from[1]), e = to ? at(to[0], to[1]) + to[0].length : s + from[0].length;
-    var n = {id:uid('n'), kind:kind, s:s, e:e, body:body, status:'ok'}; W = w; refreshContext(n); w.notes.push(n); }
+  var add = sampleNotes(w);
   add('term', ['עֵין הַשֶּׁמֶשׁ'], null, 'השמש עצמה, כאילו היא מביטה פנימה.');
   add('term', ['עֵינִי'], null, 'עינו של הדובר.\n\nהחזרה על ״עין״ מעמידה את שתי העיניים זו מול זו: עין השמש פקוחה ונשענת, עין האדם עוד כבדה ונעצמת. היום כבר מסתכל, האדם עדיין לא.');
   add('term', ['בְּשָׁעָה 6:40'], null, 'שעה מדויקת (בספרות לועזיות) בתוך שיר כמעט חלומי.');
@@ -2644,6 +2670,60 @@ function sampleWork(){
   add('term', ['אֶתְמוֹל'], null, 'כאן: הבגד מן הערב הקודם, ובהשאלה – מה שלא הוחלף.');
   add('passage', ['הָאוֹר נִכְנָס'], ['הַמִּטָּה.'], 'האור מתנהג כאורח שאינו צריך רשות. הוא ״יושב על המיטה״, כלומר נכנס למרחב הפרטי ביותר, אבל בלי אלימות: הוא רק נמצא שם, כמו מבקר ותיק.');
   add('term', ['אוֹרֵחַ'], null, 'משחק צליל: אוֹר / אוֹרֵחַ.');
+  w.dirtyFile = true; w.fileSavedAt = null;
+  return w;
+}
+
+function sampleWorkEn(){
+  var w = blankWork(); w.sample = 'en';
+  w.title = 'The Tyger'; w.author = 'William Blake · sample notes by Claude (AI)'; w.lang = 'en'; w.form = 'verse';
+  w.preface = 'Blake etched this poem, words and picture together, on a copper plate and coloured each printed copy by hand. It appeared in Songs of Experience in 1794. The spelling and punctuation here follow his plate, stray full stops included. The poem is made almost entirely of questions, and it answers none of them.\n\n' +
+    'The notes were written by Claude, an AI model, as a sample to show how the editor works. They follow common readings of the poem; they are not a scholarly edition.';
+  w.source = [
+    'Tyger Tyger, burning bright,',
+    'In the forests of the night;',
+    'What immortal hand or eye,',
+    'Could frame thy fearful symmetry?',
+    '',
+    'In what distant deeps or skies.',
+    'Burnt the fire of thine eyes?',
+    'On what wings dare he aspire?',
+    'What the hand, dare seize the fire?',
+    '',
+    'And what shoulder, & what art,',
+    'Could twist the sinews of thy heart?',
+    'And when thy heart began to beat.',
+    'What dread hand? & what dread feet?',
+    '',
+    'What the hammer? what the chain,',
+    'In what furnace was thy brain?',
+    'What the anvil? what dread grasp.',
+    'Dare its deadly terrors clasp?',
+    '',
+    'When the stars threw down their spears',
+    "And water'd heaven with their tears:",
+    'Did he smile his work to see?',
+    'Did he who made the Lamb make thee?',
+    '',
+    'Tyger Tyger burning bright,',
+    'In the forests of the night:',
+    'What immortal hand or eye,',
+    'Dare frame thy fearful symmetry?'
+  ].join('\n');
+  var add = sampleNotes(w);
+  add('term', ['Tyger'], null, 'An older spelling of tiger. The odd y makes a familiar animal look strange.');
+  add('term', ['burning bright'], null, 'The stripes as flames in the dark. Fire runs through the whole poem: the fire of the eyes, the hand that seizes fire, the furnace.');
+  add('term', ['forests of the night'], null, 'A jungle at night, and darkness in general: whatever is unknown and frightening.');
+  add('term', ['frame'], null, 'Shape, build, as a carpenter frames a house. The maker is imagined as a craftsman.');
+  add('term', ['symmetry'], null, 'Balanced, well-made form.\n\nTo a modern ear it rhymes badly with eye; whether the rhyme was closer in Blake’s speech is disputed. Either way, a poem about perfect form ends its first stanza on a rhyme that limps.');
+  add('passage', ['In what distant deeps'], ['seize the fire?'], 'Where was the fire of those eyes found: in the depths below or in the skies above? The maker is then pictured as a daring flier and a thief of fire. Readers hear Icarus, who flew too high on wings, and Prometheus, who stole fire from the gods. Both were punished for their daring, and dare becomes the poem’s key verb.');
+  add('term', ['aspire'], null, 'Rise, soar upward; also, aim too high.');
+  add('term', ['sinews'], null, 'Tendons, the cords of muscle.');
+  add('passage', ['And when thy heart'], ['terrors clasp?'], 'The maker becomes a blacksmith: hammer, chain, furnace, anvil. The tiger is forged, not born. Blake, an engraver who worked copper with tools and acid, later gave the same trade to Los, the smith of his own mythology.\n\nThe sentence that starts “And when thy heart began to beat” never finishes. The questions come faster than any answer could.');
+  add('term', ['dread'], null, 'Causing fear and awe. The word comes three times in four lines.');
+  add('passage', ['When the stars'], ['their tears:'], 'Often read as the rebel angels defeated in Milton’s Paradise Lost, throwing down their weapons and weeping. Blake gave almost the same line to Urizen, the tyrant god of his later long poem The Four Zoas: “The stars threw down their spears & fled naked away.”');
+  add('term', ['the Lamb'], null, 'Blake’s poem “The Lamb” in Songs of Innocence (1789) is this poem’s partner. The lamb is also Christ, the Lamb of God. Could one maker make both the gentle and the terrible?');
+  add('passage', ['Tyger Tyger burning'], ['fearful symmetry?', 1], 'The first stanza returns with one word changed: Could has become Dare. The question is no longer whether anyone was able to make the tiger, but who would have the nerve.');
   w.dirtyFile = true; w.fileSavedAt = null;
   return w;
 }
@@ -2661,6 +2741,7 @@ $('bUiLang').addEventListener('click', function(){
   UIL = UIL === 'he' ? 'en' : 'he';
   try { localStorage.setItem(UI_KEY, UIL); } catch(e){}
   relabel();
+  var sl = sampleLang(W); if (sl && sl !== UIL) openSample(UIL);
 });
 
 /* ---------- boot ---------- */
@@ -2668,10 +2749,11 @@ relabel();
 loadLib();
 if (!lib.current || !lib.works[lib.current]){
   var first = Object.keys(lib.works)[0];
-  if (first) lib.current = first; else { var sw = sampleWork(); lib.works[sw.id] = sw; lib.current = sw.id; }
+  if (first) lib.current = first; else { var sw = sampleWork(UIL); lib.works[sw.id] = sw; lib.current = sw.id; }
 }
 W = lib.works[lib.current];
 loadIntoUI(); persist(); placeSide(); pubShow();
+if (URL_LANG && sampleLang(W) && sampleLang(W) !== UIL) openSample(UIL);
 if (dupGroups().length) mergeDialog(dupGroups()); else pubHash();
 window.__AE_EDITOR = {get work(){ return W; }, toFile:function(){ return toFile(W); }, fromFile:fromFile, toPublished:function(){ return toPublished(W); }, buildHTML:buildHTML, lib:function(){ return lib; }};
 })();
