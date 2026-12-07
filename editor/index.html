@@ -52,27 +52,6 @@ body{margin:0;font-family:var(--serif);}
 .ae-size button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 /* the "?" beside the view switch and its short how-to-read panel */
 .ae-tools{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;}
-/* "All notes": a pill beside the view switch, and a panel over the page edge (the whole screen on a phone) */
-.ae-lb{-webkit-tap-highlight-color:transparent;font:0.85rem/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:none;border:1px solid var(--mark);border-radius:999px;color:var(--muted);padding:.4rem .85rem;cursor:pointer;}
-.ae-lb:hover,.ae-lb[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
-.ae-lb:focus-visible,.ae-lq:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-html.ae-clean .ae-lb{display:none;}
-.ae-list{position:fixed;z-index:25;top:0;bottom:0;inset-inline-end:0;box-sizing:border-box;width:min(27rem,100vw);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-inline-start:1px solid var(--rule);box-shadow:0 0 28px rgba(0,0,0,.16);padding:1.1rem 1.3rem 3rem;font-size:calc(1rem * var(--ae-z,1));line-height:1.6;}
-.ae-list[hidden]{display:none;}
-.ae-list:focus{outline:none;}
-.ae-list h2{margin:0 0 .6rem;padding-inline-end:2rem;font:600 1rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);}
-.ae-list h3{margin:1.1rem 0 .35rem;font:600 .72rem/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--muted);}
-.ae-list ol{list-style:none;margin:0;padding:0;}
-.ae-list .ae-x{position:absolute;inset-inline-end:.5rem;top:.6rem;border:0;background:none;color:var(--muted);font:1.3rem/1 system-ui,Arial,sans-serif;cursor:pointer;padding:.3rem .5rem;}
-.ae-li{padding:.45rem .5rem .5rem;margin:0 -.5rem;border-radius:4px;cursor:pointer;}
-.ae-li+.ae-li{border-top:1px solid var(--rule);}
-@media (hover:hover){.ae-li:hover{background:var(--hl);}}
-.ae-lq{display:block;width:100%;text-align:start;font:inherit;color:var(--ink);background:none;border:0;padding:0;margin:0 0 .15rem;cursor:pointer;}
-.ae-k-passage .ae-lq{color:var(--muted);font-size:.92em;}
-.ae-lt{font-weight:600;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--muted);text-decoration-thickness:1.5px;text-underline-offset:.45em;text-decoration-skip-ink:none;}
-.ae-lm{display:inline-block;vertical-align:-.1em;box-sizing:border-box;width:.95rem;height:.95rem;margin-inline-end:.4rem;border:1px solid var(--muted);border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .15rem,transparent .16rem);}
-.ae-lb2 p{margin:0 0 .4em;}
-.ae-lb2 p:last-child{margin-bottom:0;}
 .ae-hb{-webkit-tap-highlight-color:transparent;box-sizing:border-box;width:1.75rem;height:1.75rem;padding:0;border:1px solid var(--mark);border-radius:50%;background:none;color:var(--muted);font:600 .85rem/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;}
 .ae-hb:hover,.ae-hb[aria-expanded=true]{border-color:var(--accent);color:var(--accent);}
 .ae-hb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -434,14 +413,12 @@ var LBL = {
     preface:'הקדמה',guide:'איך קוראים',gTermH:'מילה עם קו מנוקד: ריחוף מציג את ההגדרה, לחיצה משאירה אותה פתוחה.',gTermT:'מילה עם קו מנוקד: הקשה מציגה את ההגדרה.',
     gPassH:'עיגול קטן בשוליים: לחיצה פותחת פירוש לקטע ומסמנת אותו בטקסט.',gPassT:'עיגול קטן בשוליים: הקשה פותחת פירוש לקטע, אחרי ה{b}. «{back}» מחזיר למקום.',
     gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.',
-    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'קיצור ההקדמה',
-    all:'כל הפירושים',gList:'«{all}» מציג את כל ההגדרות והפירושים לפי הסדר; בחירה באחד מהם מובילה למקומו.',Stanza:'בית',Para:'פסקה'},
+    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'קיצור ההקדמה'},
   en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz',
     preface:'Preface',guide:'How to read',gTermH:'Dotted underline: hover to see the definition; click to keep it open.',gTermT:'Dotted underline: tap to see the definition.',
     gPassH:'Small circle in the margin: click to open a note on the passage and mark it in the text.',gPassT:'Small circle in the margin: tap to open a note on the passage, after the {b}. “{back}” returns to your place.',
     gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.',
-    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Shorten the preface',
-    all:'All notes',gList:'“{all}” lists every definition and note in order; choose one to go to its place.',Stanza:'Stanza',Para:'Paragraph'}
+    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Shorten the preface'}
 };
 AE.labels = LBL;
 function el(tag, attrs, kids){
@@ -534,12 +511,10 @@ function renderReader(d, P){
   var zS = el('button', {type:'button', 'aria-label':L.smaller, title:L.smaller, text:L.letter});
   var zB = el('button', {type:'button', 'aria-label':L.bigger, title:L.bigger, text:L.letter});
   var size = el('div', {class:'ae-size', role:'group', 'aria-label':L.size}, [zS, zB]);
-  var lb = null, lst = null;
   if (P.notes.length){
     hb = el('button', {type:'button', class:'ae-hb', 'aria-label':L.guide, title:L.guide, 'aria-expanded':'false', 'aria-controls':'ae-help', text:'?'});
     help = el('div', {class:'ae-help', id:'ae-help', role:'note', hidden:true});
-    lb = el('button', {type:'button', class:'ae-lb', 'aria-expanded':'false', 'aria-controls':'ae-list', 'aria-haspopup':'dialog', text:L.all});
-    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), lb, hb, size, help]));
+    head.appendChild(el('div', {class:'ae-tools'}, [el('div', {class:'ae-toggle', role:'group', 'aria-label':L.view}, [bC, bA]), hb, size, help]));
   } else head.appendChild(el('div', {class:'ae-tools'}, [size]));
   wrap.appendChild(head);
   var pfw = null, pfx = null, pfb = null;
@@ -787,7 +762,6 @@ function renderReader(d, P){
     if (terms.length) ul.appendChild(el('li', {text:sub(mouse ? L.gTermH : L.gTermT)}));
     if (pass.length) ul.appendChild(el('li', {text:sub(mouse ? L.gPassH : L.gPassT)}));
     ul.appendChild(el('li', {text:sub(L.gView)}));
-    ul.appendChild(el('li', {text:L.gList.replace('{all}', L.all)}));
     if (mouse) ul.appendChild(el('li', {text:L.gEsc}));
     help.textContent = ''; help.appendChild(ul); help.hidden = false; hb.setAttribute('aria-expanded', 'true');
   }
@@ -797,57 +771,6 @@ function renderReader(d, P){
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && helpOpen()){ e.preventDefault(); e.stopImmediatePropagation(); closeHelp(true); } }, true);
   }
 
-  /* "All notes": every definition and passage note in reading order, under its stanza or paragraph.
-     Each one shows the mark it has in the text; choosing it closes the list and opens the note in place. */
-  function listOpen(){ return lst && !lst.hidden; }
-  function closeList(refocus){ if (!listOpen()) return; lst.hidden = true; lb.setAttribute('aria-expanded', 'false'); if (refocus) lb.focus({preventScroll:true}); }
-  function buildList(){
-    var x = el('button', {type:'button', class:'ae-x', 'aria-label':L.close, text:'×'});
-    x.addEventListener('click', function(){ closeList(true); });
-    lst = el('div', {class:'ae-list', id:'ae-list', role:'dialog', 'aria-label':L.all, tabindex:'-1', hidden:true}, [x, el('h2', {text:L.all})]);
-    var unit = d.form === 'prose' ? L.Para : L.Stanza, ol = null, blk = -1;
-    P.notes.forEach(function(n){
-      if (n.sb !== blk){ blk = n.sb; lst.appendChild(el('h3', {text:unit + ' ' + (blk + 1)})); ol = el('ol'); lst.appendChild(ol); }
-      var go = el('button', {type:'button', class:'ae-lq', 'data-id':n.id});
-      if (n.kind === 'term') go.appendChild(el('span', {class:'ae-lt', text:n.quote.replace(/\s+/g, ' ')}));
-      else { go.appendChild(el('span', {class:'ae-lm', 'aria-hidden':'true'})); go.appendChild(document.createTextNode(n.sb !== n.eb ? startQ(n.quote, L) + ' – ' + endQ(n.quote, L) : shortQ(n.quote, L))); }
-      go.setAttribute('aria-label', (n.kind === 'term' ? L.def + ': ' : L.open) + (n.kind === 'term' ? n.quote.replace(/\s+/g, ' ') : shortQ(n.quote, L)));
-      ol.appendChild(el('li', {class:'ae-li ae-k-' + n.kind, 'data-id':n.id}, [go, el('div', {class:'ae-lb2'}, bodyNodes(n.body))]));
-    });
-    lst.addEventListener('click', function(e){
-      e.stopPropagation();
-      var li = e.target.closest && e.target.closest('.ae-li');
-      if (!li || (e.target.closest('a'))) return;
-      goNote(li.getAttribute('data-id'));
-    });
-    wrap.appendChild(lst);
-  }
-  function goNote(id){
-    var n = byId[id];
-    closeList(false); hidePop(false);
-    if (n.kind === 'passage'){
-      var b = markerBtn[id];
-      b.scrollIntoView({block:'center'});
-      if (openId !== id) openPassage(id);
-      return;
-    }
-    var sp = src.querySelector('.t[data-ts~="' + id + '"]');
-    if (!sp) return;
-    sp.scrollIntoView({block:'center'});
-    sp.focus({preventScroll:true});
-    showPop(sp, [id], true);
-  }
-  if (lb){
-    lb.addEventListener('click', function(e){
-      e.stopPropagation();
-      if (listOpen()){ closeList(false); return; }
-      if (!lst) buildList();
-      closeHelp(false); hidePop(false);
-      lst.hidden = false; lb.setAttribute('aria-expanded', 'true'); lst.focus({preventScroll:true});
-    });
-    document.addEventListener('click', function(e){ if (listOpen() && !lst.contains(e.target)) closeList(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && listOpen()){ e.preventDefault(); e.stopImmediatePropagation(); closeList(true); } }, true);
-  }
 
   /* hovering any words of a passage lights its margin circle, so a reader sees which lines have a note */
   function lit(e, on){
@@ -861,7 +784,6 @@ function renderReader(d, P){
 
   function setView(v){
     clean = v === 'clean';
-    closeList(false);
     html.classList.toggle('ae-clean', clean);
     bC.setAttribute('aria-pressed', String(clean)); bA.setAttribute('aria-pressed', String(!clean));
     hidePop(false); closePassage(false);
@@ -1179,7 +1101,7 @@ var HE = {
 "{n} notes need attention#1": "הערה אחת דורשת טיפול",
 "● = changes not saved to a file. Save them with Save.": "● = שינויים שלא נשמרו לקובץ. שמרו אותם בכפתור שמירה.",
 "No notes yet. Select words in the text and choose “Define term” or “Interpret passage”.": "אין עדיין הערות. סמנו מילים בטקסט ובחרו \"הגדרה למילה\" או \"פירוש לקטע\".",
-"Click to show it in the text. Double-click to edit.": "לחיצה מראה את ההערה בטקסט. לחיצה כפולה פותחת אותה לעריכה.",
+"Click to edit it. Its words are shown in the text.": "לחיצה פותחת את ההערה לעריכה ומראה את מילותיה בטקסט.",
 "Term": "הגדרה",
 "Passage": "פירוש",
 "· wording changed – review": "· הנוסח השתנה – יש לבדוק",
@@ -1720,12 +1642,11 @@ function renderList(){
   list.forEach(function(n){
     var li = document.createElement('li'); li.className = 'ni st-' + n.status + (n.id === activeId ? ' act' : '') + (hereIds.indexOf(n.id) >= 0 ? ' here' : ''); li.dataset.id = n.id;
     if (n.status !== 'detached'){
-      li.tabIndex = 0; li.title = T('Click to show it in the text. Double-click to edit.');
-      li.addEventListener('click', function(e){ if (!e.target.closest('button')) goTo(n); });
-      li.addEventListener('dblclick', function(e){ if (!e.target.closest('button')) openComposer(n.kind, {s:n.s, e:n.e}, n); });
+      li.tabIndex = 0; li.title = T('Click to edit it. Its words are shown in the text.');
+      li.addEventListener('click', function(e){ if (!e.target.closest('button')) editCard(n); });
       li.addEventListener('keydown', function(e){
         if (e.target !== li) return;
-        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goTo(n); }
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); editCard(n); }
         else if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); deleteNote(n); }
       });
       li.addEventListener('mouseenter', function(){ if (hoverId !== n.id){ hoverId = n.id; renderMirror(); } });
@@ -1739,11 +1660,12 @@ function renderList(){
     q.textContent = n.status === 'review' ? T('now: ') + W.source.slice(n.s, n.e) + '\n' + T('was: ') + n.quote : n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e);
     li.appendChild(q);
     var b = document.createElement('div'); b.className = 'nb'; b.dir = dir; showBody(b, n.body); li.appendChild(b);
-    /* a card's Edit and Delete show only on the chosen card (click, Enter); a card needing review always shows its buttons */
-    if (n.status === 'ok' && n.id !== activeId){ ol.appendChild(li); return; }
+    /* no buttons on a card: a click opens the note to edit (Delete is in the note form). Only a card that
+       needs attention has buttons, for what the form can't do; a detached one can't be clicked, so it keeps Edit. */
+    if (n.status === 'ok'){ ol.appendChild(li); return; }
     var a = document.createElement('div'); a.className = 'na';
     function btn(label, fn){ var x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('mousedown', function(e){ e.preventDefault(); }); x.addEventListener('click', fn); a.appendChild(x); }
-    btn(T('Edit'), function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
+    if (n.status === 'detached') btn(T('Edit'), function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
     if (n.status === 'review') btn(T('Accept new wording'), function(){ pushUndo(); n.status = 'ok'; refreshContext(n); changed(); });
     if (n.status !== 'ok') btn(T('Reattach to selection'), function(){
       var r = getSel(); if (!r){ dialog(T('Select the new target first'), [T('Select the words this note belongs to in the text, then press “Reattach to selection” again.')], [{label:T('OK'), pri:true}]); return; }
@@ -1821,6 +1743,18 @@ function narrow(){ return window.matchMedia('(max-width:900px)').matches; }
 /* note card -> its words: scroll there, frame + flash them. Nothing is selected, so typing can't
    overwrite them. On a phone the caret isn't moved (that would pop up the keyboard). */
 var flashT = 0;
+/* a card click: show the note's words in the text, then open the note to edit. Closing the note goes
+   back to where the author was before. */
+function editCard(n){
+  if (comp && comp.note === n) return;
+  if (comp) closeComposer(true);
+  var y = window.scrollY;
+  if (narrow()){   /* phone: the form opens just above the notes, so stay there instead of jumping to the text */
+    openComposer(n.kind, {s:n.s, e:n.e}, n);
+    $('composer').scrollIntoView({block:'start', behavior:'smooth'});
+  } else { goTo(n); openComposer(n.kind, {s:n.s, e:n.e}, n); }
+  savedPos.scroll = y;
+}
 function goTo(n){
   activeId = n.id; hoverId = null; renderMirror(); renderList();
   var spans = mirror.querySelectorAll('.m-act');
