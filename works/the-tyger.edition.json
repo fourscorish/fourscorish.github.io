@@ -1,0 +1,300 @@
+{
+  "format": "annotated-edition",
+  "version": 1,
+  "savedAt": "2026-12-08T15:13:48.012Z",
+  "work": {
+    "id": "wmxeuaejocg7cb",
+    "title": "The Tyger",
+    "author": "William Blake · sample notes by Claude (AI)",
+    "preface": "Blake etched this poem, words and picture together, on a copper plate and coloured each printed copy by hand. It appeared in Songs of Experience in 1794. The spelling and punctuation here follow his plate, stray full stops included. The poem is made almost entirely of questions, and it answers none of them.\n\nThe notes were written by Claude, an AI model, as a sample to show how the editor works. They follow common readings of the poem; they are not a scholarly edition.",
+    "lang": "en",
+    "form": "verse",
+    "openView": "annotated",
+    "slug": "the-tyger",
+    "created": "2026-12-08T15:13:47.556Z",
+    "modified": "2026-12-08T15:13:47.556Z"
+  },
+  "blocks": [
+    {
+      "id": "byichhw",
+      "sep": "",
+      "text": "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?"
+    },
+    {
+      "id": "b8fjdwr",
+      "sep": "\n\n",
+      "text": "In what distant deeps or skies.\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?"
+    },
+    {
+      "id": "b92jmra",
+      "sep": "\n\n",
+      "text": "And what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat.\nWhat dread hand? & what dread feet?"
+    },
+    {
+      "id": "bfe3z1q",
+      "sep": "\n\n",
+      "text": "What the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp.\nDare its deadly terrors clasp?"
+    },
+    {
+      "id": "bd0gh1i",
+      "sep": "\n\n",
+      "text": "When the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?"
+    },
+    {
+      "id": "bhl09g5",
+      "sep": "\n\n",
+      "text": "Tyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+    }
+  ],
+  "tail": "",
+  "annotations": [
+    {
+      "id": "nmxeuaejo1kndp",
+      "kind": "term",
+      "status": "ok",
+      "body": "An older spelling of tiger. The odd y makes a familiar animal look strange.",
+      "quote": "Tyger",
+      "context": {
+        "before": "",
+        "after": " Tyger, burning bright,\nIn the"
+      },
+      "start": {
+        "block": "byichhw",
+        "offset": 0
+      },
+      "end": {
+        "block": "byichhw",
+        "offset": 5
+      }
+    },
+    {
+      "id": "nmxeuaejou2bnc",
+      "kind": "term",
+      "status": "ok",
+      "body": "The stripes as flames in the dark. Fire runs through the whole poem: the fire of the eyes, the hand that seizes fire, the furnace.",
+      "quote": "burning bright",
+      "context": {
+        "before": "Tyger Tyger, ",
+        "after": ",\nIn the forests of the night;"
+      },
+      "start": {
+        "block": "byichhw",
+        "offset": 13
+      },
+      "end": {
+        "block": "byichhw",
+        "offset": 27
+      }
+    },
+    {
+      "id": "nmxeuaejob0ffu",
+      "kind": "term",
+      "status": "ok",
+      "body": "A jungle at night, and darkness in general: whatever is unknown and frightening.",
+      "quote": "forests of the night",
+      "context": {
+        "before": "Tyger, burning bright,\nIn the ",
+        "after": ";\nWhat immortal hand or eye,\nC"
+      },
+      "start": {
+        "block": "byichhw",
+        "offset": 36
+      },
+      "end": {
+        "block": "byichhw",
+        "offset": 56
+      }
+    },
+    {
+      "id": "nmxeuaejop7y2z",
+      "kind": "term",
+      "status": "ok",
+      "body": "Shape, build, as a carpenter frames a house. The maker is imagined as a craftsman.",
+      "quote": "frame",
+      "context": {
+        "before": "t immortal hand or eye,\nCould ",
+        "after": " thy fearful symmetry?\n\nIn wha"
+      },
+      "start": {
+        "block": "byichhw",
+        "offset": 91
+      },
+      "end": {
+        "block": "byichhw",
+        "offset": 96
+      }
+    },
+    {
+      "id": "nmxeuaejoc68ki",
+      "kind": "term",
+      "status": "ok",
+      "body": "Balanced, well-made form.\n\nTo a modern ear it rhymes badly with eye; whether the rhyme was closer in Blake’s speech is disputed. Either way, a poem about perfect form ends its first stanza on a rhyme that limps.",
+      "quote": "symmetry",
+      "context": {
+        "before": " eye,\nCould frame thy fearful ",
+        "after": "?\n\nIn what distant deeps or sk"
+      },
+      "start": {
+        "block": "byichhw",
+        "offset": 109
+      },
+      "end": {
+        "block": "byichhw",
+        "offset": 117
+      }
+    },
+    {
+      "id": "nmxeuaejoh4uxn",
+      "kind": "passage",
+      "status": "ok",
+      "body": "Where was the fire of those eyes found: in the depths below or in the skies above? The maker is then pictured as a daring flier and a thief of fire. Readers hear Icarus, who flew too high on wings, and Prometheus, who stole fire from the gods. Both were punished for their daring, and dare becomes the poem’s key verb.",
+      "quote": "In what distant deeps or skies.\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?",
+      "context": {
+        "before": " frame thy fearful symmetry?\n\n",
+        "after": "\n\nAnd what shoulder, & what ar"
+      },
+      "start": {
+        "block": "b8fjdwr",
+        "offset": 0
+      },
+      "end": {
+        "block": "b8fjdwr",
+        "offset": 127
+      }
+    },
+    {
+      "id": "nmxeuaejoezgaj",
+      "kind": "term",
+      "status": "ok",
+      "body": "Rise, soar upward; also, aim too high.",
+      "quote": "aspire",
+      "context": {
+        "before": "e eyes?\nOn what wings dare he ",
+        "after": "?\nWhat the hand, dare seize th"
+      },
+      "start": {
+        "block": "b8fjdwr",
+        "offset": 84
+      },
+      "end": {
+        "block": "b8fjdwr",
+        "offset": 90
+      }
+    },
+    {
+      "id": "nmxeuaejo1r094",
+      "kind": "term",
+      "status": "ok",
+      "body": "Tendons, the cords of muscle.",
+      "quote": "sinews",
+      "context": {
+        "before": ", & what art,\nCould twist the ",
+        "after": " of thy heart?\nAnd when thy he"
+      },
+      "start": {
+        "block": "b92jmra",
+        "offset": 47
+      },
+      "end": {
+        "block": "b92jmra",
+        "offset": 53
+      }
+    },
+    {
+      "id": "nmxeuaejoiytru",
+      "kind": "passage",
+      "status": "ok",
+      "body": "The maker becomes a blacksmith: hammer, chain, furnace, anvil. The tiger is forged, not born. Blake, an engraver who worked copper with tools and acid, later gave the same trade to Los, the smith of his own mythology.\n\nThe sentence that starts “And when thy heart began to beat” never finishes. The questions come faster than any answer could.",
+      "quote": "And when thy heart began to beat.\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp.\nDare its deadly terrors clasp?",
+      "context": {
+        "before": "wist the sinews of thy heart?\n",
+        "after": "\n\nWhen the stars threw down th"
+      },
+      "start": {
+        "block": "b92jmra",
+        "offset": 68
+      },
+      "end": {
+        "block": "bfe3z1q",
+        "offset": 128
+      }
+    },
+    {
+      "id": "nmxeuaejojz9df",
+      "kind": "term",
+      "status": "ok",
+      "body": "Causing fear and awe. The word comes three times in four lines.",
+      "quote": "dread",
+      "context": {
+        "before": "thy heart began to beat.\nWhat ",
+        "after": " hand? & what dread feet?\n\nWha"
+      },
+      "start": {
+        "block": "b92jmra",
+        "offset": 107
+      },
+      "end": {
+        "block": "b92jmra",
+        "offset": 112
+      }
+    },
+    {
+      "id": "nmxeuaejon4kuv",
+      "kind": "passage",
+      "status": "ok",
+      "body": "Often read as the rebel angels defeated in Milton’s Paradise Lost, throwing down their weapons and weeping. Blake gave almost the same line to Urizen, the tyrant god of his later long poem The Four Zoas: “The stars threw down their spears & fled naked away.”",
+      "quote": "When the stars threw down their spears\nAnd water'd heaven with their tears:",
+      "context": {
+        "before": "re its deadly terrors clasp?\n\n",
+        "after": "\nDid he smile his work to see?"
+      },
+      "start": {
+        "block": "bd0gh1i",
+        "offset": 0
+      },
+      "end": {
+        "block": "bd0gh1i",
+        "offset": 75
+      }
+    },
+    {
+      "id": "nmxeuaejovaazr",
+      "kind": "term",
+      "status": "ok",
+      "body": "Blake’s poem “The Lamb” in Songs of Innocence (1789) is this poem’s partner. The lamb is also Christ, the Lamb of God. Could one maker make both the gentle and the terrible?",
+      "quote": "the Lamb",
+      "context": {
+        "before": " work to see?\nDid he who made ",
+        "after": " make thee?\n\nTyger Tyger burni"
+      },
+      "start": {
+        "block": "bd0gh1i",
+        "offset": 122
+      },
+      "end": {
+        "block": "bd0gh1i",
+        "offset": 130
+      }
+    },
+    {
+      "id": "nmxeuaejomp4fe",
+      "kind": "passage",
+      "status": "ok",
+      "body": "The first stanza returns with one word changed: Could has become Dare. The question is no longer whether anyone was able to make the tiger, but who would have the nerve.",
+      "quote": "Tyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?",
+      "context": {
+        "before": "who made the Lamb make thee?\n\n",
+        "after": ""
+      },
+      "start": {
+        "block": "bhl09g5",
+        "offset": 0
+      },
+      "end": {
+        "block": "bhl09g5",
+        "offset": 116
+      }
+    }
+  ],
+  "deleted": []
+}
