@@ -202,20 +202,38 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #lnPop[hidden]{display:none;}
 #lnPop .ebtn{font-size:12.5px;padding:3px 10px;}
 #composer .lnhint{margin-top:6px;}
-/* the work's details fold into one line once filled, so the text starts near the top */
-.metafold{margin-bottom:10px;}
-.metafold>summary{cursor:pointer;color:var(--e-mut);font-size:13px;padding:4px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
-.metafold>summary .mfl{font-weight:600;color:var(--e-ink);}
-.metafold[open]>summary #metaSum{display:none;}
-.metafold[open]>summary{margin-bottom:6px;}
+/* the work's details: a card like the text box. Folded (once filled), it lists every field by name with its
+   value, so it is plain there is a set of details behind it; clicking a field opens the card at that field. */
+.metafold{margin-bottom:10px;background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;}
+.metafold:not([open]):hover,.metafold>summary:focus-visible{border-color:var(--e-acc);}
+.metafold>summary{cursor:pointer;font-size:13px;padding:8px 12px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;list-style:none;border-radius:8px;outline:none;}
 .metafold>summary::-webkit-details-marker{display:none;}
-.metafold>summary{list-style:none;}
-/* the visible switch at the end of the line: Hide details when open, Edit details when folded */
-.metafold .mftog{margin-inline-start:auto;font-size:12.5px;color:var(--e-acc);border:1px solid var(--e-line);border-radius:6px;padding:1px 9px;background:var(--e-panel);white-space:nowrap;}
-.metafold>summary:hover .mftog{border-color:var(--e-acc);}
-.metafold .mftog::after{content:" ▴";}
+.metafold:not([open])>summary:hover{background:var(--e-sel);}
+.metafold>summary .mfl{font-weight:600;font-size:14px;color:var(--e-ink);white-space:nowrap;}
+.metafold>summary .mfl::before{content:"▸";display:inline-block;margin-inline-end:6px;color:var(--e-acc);transition:transform .15s;}
+[dir=rtl] .metafold>summary .mfl::before{transform:scaleX(-1);}
+.metafold[open]>summary .mfl::before{transform:rotate(90deg);}
+.metafold[open]>summary{border-bottom:1px solid var(--e-line);border-radius:8px 8px 0 0;}
+.metafold[open]>summary #metaSum{display:none;}
+#metaSum{display:contents;}
+/* one field: its name small and grey, its value in ink; a missing title or author in the accent colour */
+.metafold .mff{display:inline-flex;gap:4px;align-items:baseline;padding:2px 8px;border:1px solid var(--e-line);border-radius:12px;background:var(--e-bg);max-width:100%;}
+.metafold .mff:hover{border-color:var(--e-acc);}
+.metafold .mfk{color:var(--e-mut);font-size:12px;white-space:nowrap;}
+.metafold .mfv{color:var(--e-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22em;}
+.metafold .mfmiss .mfv{color:var(--e-acc);font-style:italic;}
+.metafold .mfnone .mfv{color:var(--e-mut);}
+/* the switch at the end of the line: a filled Edit details button when folded, a quiet Hide details when open */
+.metafold .mftog{margin-inline-start:auto;font-size:13px;border-radius:6px;padding:3px 12px;white-space:nowrap;}
+.metafold .mf-c{background:var(--e-acc);color:#fff;border:1px solid var(--e-acc);font-weight:600;}
+.metafold .mf-o{color:var(--e-acc);border:1px solid var(--e-line);background:var(--e-panel);}
+.metafold>summary:hover .mf-o{border-color:var(--e-acc);}
+.metafold .mf-o::after{content:" ▴";}
 .metafold .mf-c::after{content:" ▾";}
 .metafold[open] .mf-c,.metafold:not([open]) .mf-o{display:none;}
+.metafold>.meta{padding:12px 12px 0;}
+/* phones: the button stays on the heading line; the fields wrap under it, a little smaller */
+@media (max-width:700px){.metafold .mff{order:1;padding:1px 7px;font-size:12.5px;}.metafold .mfk{font-size:11.5px;}.metafold .mfv{max-width:14em;}}
 .srcwrap{position:relative;background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;}
 #src,#mirror{box-sizing:border-box;width:100%;margin:0;border:0;padding:18px 22px;font-family:"AE Frank Ruhl","Frank Ruehl CLM","Taamey Frank CLM","SBL Hebrew","Times New Roman","Liberation Serif",Georgia,serif;font-size:21px;line-height:2.05;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;letter-spacing:0;}
 #mirror{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden;}
@@ -957,7 +975,9 @@ var URL_LANG = (/[?&]lang=(en|he)(&|$)/.exec(location.search) || [])[1];
 if (URL_LANG){ UIL = URL_LANG; try { localStorage.setItem(UI_KEY, UIL); } catch(e){} }
 var HE = {
 "Work details": "פרטי היצירה",
-"with preface": "עם הקדמה",
+"Preface": "הקדמה",
+"missing": "חסר",
+"none": "אין",
 "Annotated Edition Editor": "עורך הערות ופרשנות לטקסטים",
 "Full screen": "מסך מלא",
 "Exit full screen": "יציאה ממסך מלא",
@@ -1967,10 +1987,20 @@ function showTab(id){
    when a work is opened, so changing its language or form leaves the fold as the author left it. */
 var foldFor = null;
 function metaSummary(){
-  var opt = function(id){ var o = $(id).selectedOptions[0]; return o ? o.textContent.trim() : ''; };
-  var bits = [W.title.trim() || T('Untitled'), W.author.trim(), opt('mLang'), opt('mForm')].filter(Boolean);
-  if (W.preface.trim()) bits.push(T('with preface'));
-  $('metaSum').textContent = bits.join(' · ');
+  /* every field by name and value; the parenthesis in "Hebrew (RTL)" or "Verse (stanzas)" is left out */
+  var opt = function(id){ var o = $(id).selectedOptions[0]; return o ? o.textContent.replace(/\s*\(.*\)\s*$/, '').trim() : ''; };
+  var short = function(t){ t = t.replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 40).trim() + '…' : t; };
+  var box = $('metaSum'); box.textContent = '';
+  [['mTitle', 'Title', W.title.trim(), 'missing'], ['mAuthor', 'Author', W.author.trim(), 'missing'],
+   ['mLang', 'Language', opt('mLang')], ['mForm', 'Form', opt('mForm')], ['mOpen', 'Reader opens with', opt('mOpen')],
+   ['mPreface', 'Preface', short(W.preface), 'none']].forEach(function(f){
+    var s = document.createElement('span'), k = document.createElement('span'), v = document.createElement('span');
+    s.className = 'mff' + (f[2] ? '' : f[3] === 'none' ? ' mfnone' : ' mfmiss'); s.dataset.f = f[0];
+    k.className = 'mfk'; k.textContent = T(f[1]) + ':';
+    v.className = 'mfv'; v.textContent = f[2] || T(f[3]);
+    if (f[2] && (f[0] === 'mTitle' || f[0] === 'mAuthor' || f[0] === 'mPreface')) v.dir = W.lang === 'he' ? 'rtl' : 'ltr';
+    s.append(k, ' ', v); box.appendChild(s);
+  });
 }
 function loadIntoUI(){
   ensureBlockIds(W);
@@ -2036,6 +2066,11 @@ $('composer').addEventListener('keydown', function(e){
   else if (e.key === 'Enter' && e.target.id === 'cGloss'){ e.preventDefault(); saveComposer(); }
 });
 [['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; metaSummary(); changed(); }); });
+/* a field in the folded card opens the details at that field */
+$('metaSum').addEventListener('click', function(e){
+  var f = e.target.closest('[data-f]'); if (!f) return;
+  e.preventDefault(); $('metaFold').open = true; $(f.dataset.f).focus();
+});
 $('metaFold').addEventListener('toggle', function(){ if (this.open){ pfBox.grow(); } placeSide(); });
 [['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
