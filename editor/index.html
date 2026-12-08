@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; connect-src https://api.github.com; frame-src 'self'">
 <title>Annotated Edition Editor</title>
 <!--
   Annotated Edition Editor — authoring app (milestone 1).
@@ -1507,7 +1508,8 @@ function buildHTML(pub, sim){
   var dir = pub.lang === 'he' ? 'rtl' : 'ltr', cls = sim ? ' class="ae-print-sim" data-sim="' + sim + '"' : '';
   var S = '<' + 'script', E = '<' + '/script>';
   return '<!doctype html>\n<html lang="' + pub.lang + '" dir="' + dir + '"' + cls + '>\n<head>\n<meta charset="utf-8">\n' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(pub.title || 'Edition') + '</title>\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; font-src data:; img-src data:; base-uri \'none\'; form-action \'none\'">\n<title>' + esc(pub.title || 'Edition') + '</title>\n' +
     '<style>' + css + '</style>\n</head>\n<body>\n<div id="ae-root"></div>\n' +
     S + ' type="application/json" id="ae-data">' + data + E + '\n' + S + '>' + js + '\nAE.boot();\n' + E + '\n</body>\n</html>\n';
 }
@@ -1578,6 +1580,9 @@ function saveAs(kind, text, done){
   nameDialog(base, ext, function(name){ download(name + ext, text, type); if (kind === 'work') W.fileName = name; done(name + ext); });
 }
 function workText(){ W.notes.forEach(refreshContext); return JSON.stringify(toFile(W), null, 2); }
+/* The .edition.json put next to a published page is public: only the notes the page shows, no Recently deleted. */
+function publicText(){ W.notes.forEach(refreshContext); var o = toFile(W);
+  o.annotations = o.annotations.filter(function(a){ return a.status === 'ok'; }); o.deleted = []; return JSON.stringify(o, null, 2); }
 function markSaved(name){ W.dirtyFile = false; W.fileSavedAt = now(); W.savedName = name; persist(); renderWorkSel(); }
 
 /* ---------- dialog ---------- */
@@ -2524,7 +2529,7 @@ function pubBusy(on){ var b = $('bPublish'); b.disabled = on; b.textContent = T(
   b.title = T("Put this work's page and its .edition.json on your website (GitHub Pages)"); }
 function pubPut(c, slug, pub, sha, replacing){
   var title = pub.title || T('Untitled'), html = buildHTML(pub), oldSlug = W.slug, w = W;
-  w.slug = slug; var text = workText(); w.slug = oldSlug;
+  w.slug = slug; var text = publicText(); w.slug = oldSlug;
   var msg = (replacing ? 'Update ' : 'Publish ') + '“' + title + '”';
   var body = {message:msg, content:b64(html)}; if (sha) body.sha = sha;
   ghReq(c, 'PUT', contents(c, slug + '.html'), body).then(function(r){
