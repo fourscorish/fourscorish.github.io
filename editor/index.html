@@ -308,6 +308,10 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #toastMsg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #toast button{font:inherit;border:0;border-radius:5px;padding:4px 10px;cursor:pointer;background:none;color:var(--e-panel);}
 #toast #toastUndo{background:var(--e-acc);color:#fff;font-weight:600;}
+#bUndo,#bRedo{display:inline-flex;align-items:center;gap:5px;}
+#bUndo .uic,#bRedo .uic{width:15px;height:15px;flex:none;}
+/* in the Hebrew interface "back" points right: the arrows mirror with the page */
+[dir=rtl] #bUndo .uic,[dir=rtl] #bRedo .uic{transform:scaleX(-1);}
 .subbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;}
 .subbar .note{color:var(--e-mut);font-size:12.5px;}
 .seg{display:inline-flex;border:1px solid var(--e-line);border-radius:6px;overflow:hidden;}
@@ -346,7 +350,7 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
   <button id="bSaveAs" type="button">Save as…</button>
   <button id="bExport" type="button">Export HTML</button>
   <button id="bPublish" type="button" hidden title="Put this work's page and its .edition.json on your website (GitHub Pages)">Publish online…</button>
-  <button id="bUndo" type="button" disabled title="Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)">Undo</button>
+  <button id="bUndo" type="button" disabled><svg class="uic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2.5 6.5 6 10M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button><button id="bRedo" type="button" disabled><svg class="uic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3l3.5 3.5L10 10M13 6.5H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button>
   <span id="status" aria-live="polite"></span>
   <button id="bUiLang" type="button"></button>
   <a id="bHelp" href="https://fourscorish.github.io/docs/" target="_blank" rel="noopener" title="User guides, opened in a new tab (needs internet)">Help</a>
@@ -1043,8 +1047,29 @@ var HE = {
 "The page is published, but its .edition.json was not (GitHub answered {s}). Publish again to retry.": "הדף פורסם, אבל קובץ ‎.edition.json שלו לא (GitHub ענה {s}). אפשר לפרסם שוב כדי לנסות שוב.",
 "Save the work to its file too, so the file remembers this page name.": "כדאי לשמור את העבודה גם לקובץ, כדי שהקובץ יזכור את שם הדף.",
 "Published": "פורסם",
-"Undo": "ביטול פעולה",
-"Undo (Ctrl/⌘+Z outside the text box, and in it right after deleting a note)": "ביטול הפעולה האחרונה (Ctrl/⌘+Z מחוץ לתיבת הטקסט, ובתוכה מיד אחרי מחיקת הערה)",
+"Undo": "בטל",
+"Redo": "בצע שוב",
+"Undo: {a} ({k}Z)": "בטל: {a} ({k}Z)",
+"Redo: {a} ({k}Y)": "בצע שוב: {a} ({k}Y)",
+"Nothing to undo": "אין מה לבטל",
+"Nothing to redo": "אין מה לבצע שוב",
+"Undone: {a}": "בוטל: {a}",
+"Redone: {a}": "בוצע שוב: {a}",
+"typing in the text": "הקלדה בטקסט",
+"typing in the title": "הקלדה בכותרת",
+"typing in the author": "הקלדה בשם המחבר",
+"typing in the preface": "הקלדה בהקדמה",
+"new note on {q}": "הערה חדשה על {q}",
+"editing the note on {q}": "עריכת ההערה על {q}",
+"deleting the note on {q}": "מחיקת ההערה על {q}",
+"restoring the note on {q}": "שחזור ההערה על {q}",
+"accepting the new wording of the note on {q}": "אישור הנוסח החדש של ההערה על {q}",
+"reattaching the note on {q}": "חיבור מחדש של ההערה על {q}",
+"emptying Recently deleted": "ריקון \"נמחקו לאחרונה\"",
+"changing the language": "שינוי השפה",
+"changing the form": "שינוי הצורה",
+"changing the opening view": "שינוי תצוגת הפתיחה",
+"using the file instead of the browser version": "שימוש בקובץ במקום הגרסה שבדפדפן",
 "Dismiss": "סגירה",
 "View": "תצוגה",
 "Edit": "עריכה",
@@ -1165,7 +1190,7 @@ var HE = {
 "Remove link": "הסרת הקישור",
 "Delete {n} deleted notes for good?": "למחוק לצמיתות {n} הערות שנמחקו?",
 "Delete {n} deleted notes for good?#1": "למחוק לצמיתות הערה אחת שנמחקה?",
-"They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.": "הן יוצאות מרשימת \"נמחקו לאחרונה\" ואי אפשר עוד לשחזר אותן משם. כפתור ביטול פעולה בסרגל העליון עדיין מחזיר אותן, עד שהדף נסגר.",
+"They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.": "הן יוצאות מרשימת \"נמחקו לאחרונה\" ואי אפשר עוד לשחזר אותן משם. כפתור \"בטל\" בסרגל העליון עדיין מחזיר אותן, עד שהדף נסגר.",
 "Delete for good": "מחיקה לצמיתות",
 "Some notes need attention": "יש הערות שדורשות טיפול",
 "{n} note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.": "{n} הערות כבר אינן תואמות לנוסח או למילים שנשמרו. הן נשארות ברשימת ההערות לבדיקה או לחיבור מחדש.",
@@ -1173,7 +1198,7 @@ var HE = {
 "“{t}” has newer changes in this browser": "ל\"{t}\" יש בדפדפן הזה שינויים חדשים יותר",
 "This browser holds changes to this work that are newer than the file and were never saved to a file.": "בדפדפן הזה יש שינויים בעבודה שחדשים יותר מהקובץ ומעולם לא נשמרו לקובץ.",
 "Browser version: last changed {a}. File: last changed {b}.": "הגרסה בדפדפן: שונתה לאחרונה {a}. הקובץ: שונה לאחרונה {b}.",
-"Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.": "אפשר להשאיר את הגרסה שבדפדפן (ואז לשמור אותה לקובץ), או להשתמש בקובץ במקומה. בשני המקרים נשאר עותק אחד. אחרי \"שימוש בקובץ\", ביטול פעולה בסרגל העליון מחזיר את הגרסה שבדפדפן, עד שהדף נסגר.",
+"Keep the browser version (then Save it to a file), or use the file instead. Either way there stays one copy. After Use the file, Undo (toolbar) brings the browser version back until the page closes.": "אפשר להשאיר את הגרסה שבדפדפן (ואז לשמור אותה לקובץ), או להשתמש בקובץ במקומה. בשני המקרים נשאר עותק אחד. אחרי \"שימוש בקובץ\", \"בטל\" בסרגל העליון מחזיר את הגרסה שבדפדפן, עד שהדף נסגר.",
 "Use the file": "שימוש בקובץ",
 "Keep the browser version": "השארת הגרסה שבדפדפן",
 "Could not open file": "פתיחת הקובץ נכשלה",
@@ -1221,7 +1246,7 @@ var HE = {
 "Keep all of them: they are different works": "להשאיר את כולם: אלה עבודות שונות",
 "Duplicate copies of the same work": "עותקים כפולים של אותה עבודה",
 "Earlier versions of the editor sometimes opened a file as an extra copy, “… (from file)”. These works look like copies of each other. Choose the copy to keep for each; the newest is chosen for you.": "גרסאות קודמות של העורך פתחו לפעמים קובץ כעותק נוסף, \"… (from file)\". העבודות האלה נראות כעותקים זו של זו. בחרו לכל אחת את העותק שיישאר; החדש ביותר כבר מסומן.",
-"The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.": "שאר העותקים יוצאים מתפריט העבודות, אבל נשמרים בגיבוי בדפדפן הזה: ביטול פעולה מיד אחר כך, או שחזור בניהול עבודות. הקבצים שלכם לא נפגעים.",
+"The other copies are removed from the work menu but kept in a backup in this browser: Undo right after, or Restore in Manage works. Your files are not touched.": "שאר העותקים יוצאים מתפריט העבודות, אבל נשמרים בגיבוי בדפדפן הזה: \"בטל\" מיד אחר כך, או שחזור בניהול עבודות. הקבצים שלכם לא נפגעים.",
 "Not now": "לא עכשיו",
 "Keep the chosen copies": "השארת העותקים שנבחרו",
 "Could not merge": "האיחוד נכשל",
@@ -1255,7 +1280,7 @@ function T(k, v){
 }
 /* Static words in the page: each text node and title / aria-label / placeholder keeps its English
    original and shows T() of it. Places filled by code, and the author's own text, are skipped. */
-var I18N_SKIP = '#metaSum,#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,#bPublish,script,style,iframe';
+var I18N_SKIP = '#metaSum,#src,#mirror,#cQuote,#noteList,#trashList,#herePanel,#dlg,#status,#toastMsg,#workSel,#selInfo,.lnhint,#bUiLang,#bFull,#bPublish,#bUndo,#bRedo,#toastUndo,script,style,iframe';
 var orig = new WeakMap();
 function applyStatic(){
   var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1566,17 +1591,55 @@ function dialog(title, bodyNodes, actions){
   d.showModal();
 }
 
-/* ---------- undo ---------- */
+/* ---------- undo / redo ----------
+   One history per open work (last 200 steps, memory only). Each step keeps a snapshot of the work
+   from before it and a label [key, quote] naming it, so the buttons and the bar can say what they
+   undo or redo. A new step clears Redo. Typing is one step per burst (until a 1.2 s pause) and
+   per box: the poem text, title, author, preface. */
+var redo = [], burstKey = null;
 function snap(w){ w = w || W; return JSON.stringify({source:w.source, blockIds:w.blockIds, notes:w.notes, trash:trashOf(w), title:w.title, author:w.author, preface:w.preface, lang:w.lang, form:w.form, openView:w.openView}); }
-function pushUndo(fromTyping){ if (!fromTyping){ burst = false; clearTimeout(burstT); } undo.push(snap()); if (undo.length > 200) undo.shift(); $('bUndo').disabled = false; }
-function doUndo(){
-  if (!undo.length) return;
-  var s = JSON.parse(undo.pop());
+function qq(t){ t = t.replace(/\s+/g, ' ').trim(); if (t.length > 28) t = t.slice(0, 27) + '…'; return UIL === 'he' ? '"' + t + '"' : '“' + t + '”'; }
+function stepName(l){ return T(l[0], l[1] == null ? null : {q:qq(l[1])}); }
+function noteLabel(k, n){ return [k, shortQuote(n)]; }
+function modKey(){ return /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'; }
+function undoButtons(){
+  var u = undo[undo.length - 1], r = redo[redo.length - 1], k = modKey();
+  $('bUndo').disabled = !u; $('bRedo').disabled = !r;
+  $('bUndo').title = u ? T('Undo: {a} ({k}Z)', {a:stepName(u.label), k:k}) : T('Nothing to undo');
+  $('bRedo').title = r ? T('Redo: {a} ({k}Y)', {a:stepName(r.label), k:k}) : T('Nothing to redo');
+  $('bUndo').lastChild.textContent = T('Undo'); $('bRedo').lastChild.textContent = T('Redo');
+  if (!toastMode) $('toastUndo').textContent = T('Undo');
+}
+function clearHistory(){ undo = []; redo = []; burstKey = null; undoButtons(); }
+function pushUndo(label, fromTyping){
+  if (!fromTyping){ burst = false; burstKey = null; clearTimeout(burstT); }
+  undo.push({s:snap(), label:label || ['changing the form']}); if (undo.length > 200) undo.shift();
+  redo = []; undoButtons();
+}
+/* typing in one of the boxes: one step per burst and per box */
+function typingStep(key){
+  if (!burst || burstKey !== key){ pushUndo([key], true); burst = true; burstKey = key; }
+  clearTimeout(burstT); burstT = setTimeout(function(){ burst = false; burstKey = null; }, 1200);
+}
+function firstDiff(a, b){ var i = 0, n = Math.min(a.length, b.length); while (i < n && a[i] === b[i]) i++; return i; }
+function applySnap(e, to){
+  var inSrc = document.activeElement === src, oldText = W.source;
+  to.push({s:snap(), label:e.label}); if (to.length > 200) to.shift();
+  var s = JSON.parse(e.s);
   Object.keys(s).forEach(function(k){ W[k] = s[k]; });
+  burst = false; burstKey = null; clearTimeout(burstT);
   hideToast();
   if (comp) closeComposer(true);
   loadIntoUI(); changed(true);
-  $('bUndo').disabled = !undo.length;
+  if (inSrc){ var p = firstDiff(oldText, W.source); src.focus({preventScroll:true}); src.setSelectionRange(p, p); }
+}
+function doUndo(){
+  if (!undo.length) return;
+  var e = undo.pop(); applySnap(e, redo); undoButtons(); showDone('Undone: {a}', e.label, 'redo');
+}
+function doRedo(){
+  if (!redo.length) return;
+  var e = redo.pop(); applySnap(e, undo); undoButtons(); showDone('Redone: {a}', e.label, 'undo');
 }
 
 /* ---------- change plumbing ---------- */
@@ -1696,10 +1759,10 @@ function renderList(){
     var a = document.createElement('div'); a.className = 'na';
     function btn(label, fn){ var x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('mousedown', function(e){ e.preventDefault(); }); x.addEventListener('click', fn); a.appendChild(x); }
     if (n.status === 'detached') btn(T('Edit'), function(){ openComposer(n.kind, {s:n.s, e:n.e}, n); });
-    if (n.status === 'review') btn(T('Accept new wording'), function(){ pushUndo(); n.status = 'ok'; refreshContext(n); changed(); });
+    if (n.status === 'review') btn(T('Accept new wording'), function(){ pushUndo(noteLabel('accepting the new wording of the note on {q}', n)); n.status = 'ok'; refreshContext(n); changed(); });
     if (n.status !== 'ok') btn(T('Reattach to selection'), function(){
       var r = getSel(); if (!r){ dialog(T('Select the new target first'), [T('Select the words this note belongs to in the text, then press “Reattach to selection” again.')], [{label:T('OK'), pri:true}]); return; }
-      pushUndo(); n.s = r.s; n.e = r.e; n.status = 'ok'; refreshContext(n); changed();
+      pushUndo(noteLabel('reattaching the note on {q}', n)); n.s = r.s; n.e = r.e; n.status = 'ok'; refreshContext(n); changed();
     });
     btn(T('Delete'), function(){ deleteNote(n); });
     li.appendChild(a); ol.appendChild(li);
@@ -1713,7 +1776,7 @@ function renderList(){
 function trashOf(w){ if (!Array.isArray(w.trash)) w.trash = []; return w.trash; }
 function deleteNote(n){
   var i = W.notes.indexOf(n); if (i < 0) return;
-  pushUndo();
+  pushUndo(noteLabel('deleting the note on {q}', n));
   W.notes.splice(i, 1);
   var t = trashOf(W);
   t.unshift({note:n, deletedAt:now(), index:i, after:i ? W.notes[i - 1].id : null, before:i < W.notes.length ? W.notes[i].id : null});
@@ -1727,7 +1790,7 @@ function restoreNote(id){
   var t = trashOf(W), k = -1;
   for (var j = 0; j < t.length; j++) if (t[j].note.id === id){ k = j; break; }
   if (k < 0) return;
-  pushUndo();
+  pushUndo(noteLabel('restoring the note on {q}', t[k].note));
   var e = t.splice(k, 1)[0], n = e.note, ids = W.notes.map(function(m){ return m.id; }), at;
   if (e.after === null) at = 0;
   else if (ids.indexOf(e.after) >= 0) at = ids.indexOf(e.after) + 1;
@@ -1739,16 +1802,25 @@ function restoreNote(id){
   changed();
 }
 function shortQuote(n){ var q = (n.status === 'detached' ? n.quote : W.source.slice(n.s, n.e)).replace(/\s+/g, ' ').trim(); return q.length > 28 ? q.slice(0, 27) + '…' : q; }
-var toastT = 0, toastId = null;
+var toastT = 0, toastId = null, toastMode = null;
+/* after Undo/Redo the bar says what happened, with the opposite button on it (no hover on a phone) */
+function showDone(k, label, mode){
+  toastId = null; toastMode = mode;
+  var m = $('toastMsg'); m.textContent = T(k, {a:stepName(label)});
+  $('toastUndo').textContent = T(mode === 'redo' ? 'Redo' : 'Undo');
+  $('toastUndo').title = mode === 'redo' ? $('bRedo').title : $('bUndo').title;
+  $('toast').hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 5000);
+}
 function showToast(n){
-  toastId = n.id;
+  toastId = n.id; toastMode = null; $('toastUndo').textContent = T('Undo');
   var m = $('toastMsg'), q = document.createElement('bdi'); q.textContent = shortQuote(n);
   m.textContent = T('Note deleted: '); m.append(UIL === 'he' ? '"' : '“', q, UIL === 'he' ? '"' : '”');
-  $('toastUndo').title = T('Bring the note back ({k}Z)', {k:/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'});
+  $('toastUndo').title = T('Bring the note back ({k}Z)', {k:modKey()});
   $('toast').hidden = false;
   clearTimeout(toastT); toastT = setTimeout(hideToast, 10000);
 }
-function hideToast(){ clearTimeout(toastT); toastId = null; $('toast').hidden = true; }
+function hideToast(){ clearTimeout(toastT); toastId = null; toastMode = null; $('toast').hidden = true; }
 function renderTrash(){
   var t = trashOf(W), ol = $('trashList'); ol.textContent = '';
   $('trash').hidden = !t.length; $('tCount').textContent = t.length ? '(' + t.length + ')' : '';
@@ -1930,7 +2002,7 @@ function closeComposer(skipRestore){
 function saveComposer(){
   var body = (comp.kind === 'term' ? $('cGloss').value : $('cInterp').value).replace(/\s+$/, '').replace(/^\s*\n/, '');
   if (!body.trim()){ (comp.kind === 'term' ? $('cGloss') : $('cInterp')).focus(); return; }
-  pushUndo();
+  pushUndo(comp.note ? noteLabel('editing the note on {q}', comp.note) : ['new note on {q}', W.source.slice(comp.s, comp.e)]);
   if (comp.note){ comp.note.kind = comp.kind; comp.note.body = body; }
   else { var n = {id:uid('n'), kind:comp.kind, s:comp.s, e:comp.e, body:body, status:'ok'}; refreshContext(n); W.notes.push(n); activeId = n.id; }
   closeComposer(); changed();
@@ -2015,12 +2087,17 @@ function loadIntoUI(){
 function switchTo(id){
   if (comp) closeComposer(true);
   var next = lib.works[id];
-  persist(); W = next; lib.works[id] = next; lib.current = id; undo = []; hideToast(); $('bUndo').disabled = true; activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
+  persist(); W = next; lib.works[id] = next; lib.current = id; hideToast(); clearHistory(); activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
   editY = 0; loadIntoUI(); persist(); showTab('pEdit');
 }
 
 /* ---------- events ---------- */
-src.addEventListener('beforeinput', function(){ if (!burst){ pushUndo(true); burst = true; } clearTimeout(burstT); burstT = setTimeout(function(){ burst = false; }, 1200); });
+src.addEventListener('beforeinput', function(e){
+  /* the browser's own Undo/Redo (Edit menu, right-click) goes to the editor's history too */
+  if (e.inputType === 'historyUndo'){ e.preventDefault(); doUndo(); return; }
+  if (e.inputType === 'historyRedo'){ e.preventDefault(); doRedo(); return; }
+  typingStep('typing in the text');
+});
 src.addEventListener('input', function(){
   if (hereIds.length){ hereIds = []; $('herePanel').hidden = true; }
   var nt = src.value; ensureBlockIds(W); remapBlockIds(prevText, nt, applyEdit(prevText, nt, src.selectionEnd)); prevText = nt; W.source = nt; autoGrow(); changed();
@@ -2067,6 +2144,9 @@ $('composer').addEventListener('keydown', function(e){
   else if (e.key === 'Escape'){ e.preventDefault(); closeComposer(); }
   else if (e.key === 'Enter' && e.target.id === 'cGloss'){ e.preventDefault(); saveComposer(); }
 });
+[['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){
+  $(p[0]).addEventListener('beforeinput', function(e){ if (!/^history/.test(e.inputType)) typingStep('typing in the ' + p[1]); });
+});
 [['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; metaSummary(); changed(); }); });
 /* a field in the folded card opens the details at that field */
 function openAtField(e){
@@ -2078,8 +2158,9 @@ $('metaSum').addEventListener('click', openAtField);
 $('metaSum').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') openAtField(e); });
 $('metaSum').addEventListener('keyup', function(e){ if (e.key === ' ' && e.target.closest('[data-f]')) e.preventDefault(); });
 $('metaFold').addEventListener('toggle', function(){ if (this.open){ pfBox.grow(); } placeSide(); });
-[['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
+[['mLang','lang','changing the language'],['mForm','form','changing the form'],['mOpen','openView','changing the opening view']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo([p[2]]); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
+$('bRedo').addEventListener('click', doRedo);
 
 /* ---------- links in the preface and in notes ----------
    Stored as [words](address) in the text itself; typed addresses link by themselves (AE.findLinks, shared with the
@@ -2209,23 +2290,27 @@ document.addEventListener('keydown', function(e){
   e.preventDefault(); openLink(f);
 });
 document.addEventListener('keydown', function(e){
-  var el = document.activeElement || {}, tag = el.tagName, field = tag === 'TEXTAREA' || tag === 'INPUT';
-  if (!((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z')) return;
-  /* Right after a delete the caret is usually still in the text (Delete doesn't take focus), so
-     Ctrl/Cmd+Z there brings the note back while the Undo bar shows. Typing hides the bar, and
-     from then on Ctrl/Cmd+Z in a text box is that box's own undo again. */
-  if (toastId && (!field || el === src)){ e.preventDefault(); restoreNote(toastId); return; }
-  if (!field){ e.preventDefault(); doUndo(); }
+  var el = document.activeElement || {}, tag = el.tagName, field = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || el.isContentEditable;
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  var k = e.key.toLowerCase(), isZ = k === 'z' || e.code === 'KeyZ', isY = (k === 'y' || e.code === 'KeyY') && !e.shiftKey;
+  if (!isZ && !isY) return;
+  if ($('dlg').open) return;
+  /* In the poem text and outside text boxes Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y use the editor's
+     history, so notes a text edit broke come back with the text. The small boxes (title, author,
+     preface, note text) keep the browser's own undo while you type in them. */
+  if (field && el !== src) return;
+  e.preventDefault();
+  if (isZ && !e.shiftKey) doUndo(); else doRedo();
 });
 document.addEventListener('input', function(){ if (toastId) hideToast(); }, true);
 $('toastUndo').addEventListener('mousedown', function(e){ e.preventDefault(); });
-$('toastUndo').addEventListener('click', function(){ if (toastId) restoreNote(toastId); });
+$('toastUndo').addEventListener('click', function(){ if (toastId) restoreNote(toastId); else if (toastMode === 'redo') doRedo(); else if (toastMode === 'undo') doUndo(); });
 $('toastX').addEventListener('click', hideToast);
 $('trashEmpty').addEventListener('click', function(){
   var c = trashOf(W).length;
   dialog(T('Delete {n} deleted notes for good?', {n:c}),
     [T('They leave Recently deleted and can no longer be restored from it. Undo (toolbar) can still bring them back until this page closes.')],
-    [{label:T('Cancel')}, {label:T('Delete for good'), pri:true, fn:function(){ pushUndo(); W.trash = []; changed(); }}]);
+    [{label:T('Cancel')}, {label:T('Delete for good'), pri:true, fn:function(){ pushUndo(['emptying Recently deleted']); W.trash = []; changed(); }}]);
 });
 document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.p); }); });
 $('wSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
@@ -2265,7 +2350,7 @@ function openText(text, handle, fname){
       if (handle){ w.fileName = stripExt(handle.name); w.savedName = handle.name; handles[w.id] = handle; lastDir = handle; }
       else if (fname){ w.fileName = stripExt(fname); w.savedName = fname; }
       lib.works[w.id] = w; switchTo(w.id);
-      if (old){ undo.push(snap(old)); $('bUndo').disabled = false; }
+      if (old){ undo.push({s:snap(old), label:['using the file instead of the browser version']}); redo = []; undoButtons(); }
       var bad = w.notes.filter(function(n){ return n.status !== 'ok'; }).length;
       if (bad) dialog(T('Some notes need attention'), [T('{n} note(s) no longer match their saved wording or target. They are kept in the notes list for review or reattachment.', {n:bad})], [{label:T('OK'), pri:true}]);
     };
@@ -2638,7 +2723,7 @@ window.addEventListener('storage', function(e){
   }
   if ((mine.modified || '') > (W.modified || '')){
     if (comp) closeComposer(true);
-    lib = s; W = mine; lib.current = W.id; undo = []; $('bUndo').disabled = true; hideToast();
+    lib = s; W = mine; lib.current = W.id; hideToast(); clearHistory();
     loadIntoUI();
   } else { s.works[W.id] = W; lib = s; lib.current = W.id; renderWorkSel(); }
 });
@@ -2771,7 +2856,7 @@ function sampleWorkEn(){
 
 /* ---------- interface language switch ---------- */
 function relabel(){
-  applyUiLang(); linkHints(); fullLabel();
+  applyUiLang(); linkHints(); fullLabel(); undoButtons();
   if (!W) return;
   metaSummary(); renderStatus(); renderList(); renderWorkSel(); renderHere();
   if (comp) $('selInfo').textContent = T(comp.note ? 'Editing note.' : 'Writing a new note on the highlighted text.'); else onSel();

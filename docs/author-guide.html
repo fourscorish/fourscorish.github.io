@@ -81,8 +81,8 @@ the reader's labels follow each work's <strong>Language</strong>
 <td>עבודה חדשה · פתיחת קובץ… · שמירה · שמירה בשם…</td>
 </tr>
 <tr class="odd">
-<td>Export HTML · Undo · Manage works… · Help</td>
-<td>ייצוא HTML · ביטול פעולה · ניהול עבודות… · עזרה</td>
+<td>Export HTML · Undo · Redo · Manage works… · Help</td>
+<td>ייצוא HTML · בטל · בצע שוב · ניהול עבודות… · עזרה</td>
 </tr>
 <tr class="even">
 <td>Publish online… (after setup)</td>
@@ -269,9 +269,9 @@ and out of exports unless you fix them.</p>
 back</h2>
 <ul>
 <li><strong>Right away</strong>: click <strong>Undo</strong> on the bar
-that appears after the delete, or press Ctrl/⌘+Z. This works even though
-the cursor is still in the text box, as long as the bar shows. Typing
-anything hides the bar.</li>
+that appears after the delete, or press Ctrl/⌘+Z (in the poem text or
+outside any text box), or click <strong>Undo</strong> in the top
+bar.</li>
 <li><strong>Later</strong>: below the notes list, open <strong>Recently
 deleted</strong>. It keeps the last 20 deleted notes of this work,
 newest first, with the time of deletion. <strong>Restore</strong> puts a
@@ -285,19 +285,28 @@ page.</li>
 <li><strong>Empty this list…</strong> removes them for good; it asks
 first.</li>
 </ul>
-<h2 id="7-undo">7. Undo</h2>
-<p><strong>Undo</strong> (or Ctrl/⌘+Z while the cursor is <em>not</em>
-in a text box) reverses the last change: typing, a note added or
-deleted, a setting. It keeps up to 200 steps for the current work, and
-resets when you switch to another work. Ctrl/⌘+Z <em>inside</em> the
-text box is the browser's own text undo (except while the <strong>Note
-deleted</strong> bar shows: then it brings the note back). It works, but
-the editor treats it like any other typing, so it can flag notes for
-review. For notes, prefer the <strong>Undo</strong> button.</p>
-<p><strong>Help</strong> (עזרה, in blue) is the last item in the top
-bar: rightmost in English, leftmost in Hebrew. It opens these guides in
-a new tab. The work menu is tinted, to set it apart from the
-buttons.</p>
+<h2 id="7-undo-and-redo">7. Undo and Redo</h2>
+<p><strong>Undo</strong> (בטל, curved arrow back) reverses the last
+step; <strong>Redo</strong> (בצע שוב, arrow forward) puts it back. Point
+at either button to see the exact step, for example <em>Undo: deleting
+the note on "עין"</em>. After each Undo or Redo a bar at the bottom says
+what was undone, with the opposite button on it, for a few seconds
+(useful on a phone, where nothing shows on pointing).</p>
+<p>A step is any of: a burst of typing in the poem text, title, author
+or preface (a pause of about a second starts a new step, and each box
+has its own steps); a note added, edited, deleted or restored; Accept or
+Reattach on a flagged note; emptying <strong>Recently deleted</strong>;
+changing language, form or opening view; <strong>Use the file</strong>
+when a file replaced the browser copy.</p>
+<p>Keys: Ctrl/⌘+Z undoes, Ctrl/⌘+Shift+Z or Ctrl+Y redoes, in the poem
+text and outside text boxes. In the poem text they use the same history
+as the buttons, so a note that a text edit broke comes back with the
+text. In the small boxes (title, author, preface, note text) they stay
+the browser's own undo while you type there; the buttons still use the
+editor's history.</p>
+<p>Up to 200 steps per work, kept in memory only: switching to another
+work or closing the page clears them. A new change after an Undo clears
+Redo.</p>
 <h2 id="8-preview">8. Preview</h2>
 <p><strong>Edit</strong>, <strong>Read</strong> and <strong>Print
 preview</strong> sit in the top bar, which stays in view however far
