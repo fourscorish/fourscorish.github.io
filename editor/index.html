@@ -218,7 +218,7 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #metaSum{display:contents;}
 /* one field: its name small and grey, its value in ink; a missing title or author in the accent colour */
 .metafold .mff{display:inline-flex;gap:4px;align-items:baseline;padding:2px 8px;border:1px solid var(--e-line);border-radius:12px;background:var(--e-bg);max-width:100%;}
-.metafold .mff:hover{border-color:var(--e-acc);}
+.metafold .mff:hover,.metafold .mff:focus-visible{border-color:var(--e-acc);outline:none;box-shadow:0 0 0 2px var(--e-sel);}
 .metafold .mfk{color:var(--e-mut);font-size:12px;white-space:nowrap;}
 .metafold .mfv{color:var(--e-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22em;}
 .metafold .mfmiss .mfv{color:var(--e-acc);font-style:italic;}
@@ -966,13 +966,14 @@ var storageOK = true, storageFull = false, fullWarned = false, lastAuto = null, 
 
 /* ---------- interface language ----------
    The editor's own words: Hebrew (default) or English, chosen with the button at the end of the top
-   bar and remembered in this browser. A link with ?lang=en or ?lang=he sets (and remembers) it too,
+   bar and remembered in this browser. A link with ?lang=en or ?lang=he sets it for that visit (remembered
+   only if this browser has no choice yet, so a link never overrides the reader's own choice),
    and opens that language's sample if a sample is open. English text is the key; HE holds its Hebrew. A key + '#1' is
    the form for exactly one ({n} = 1). A work's own language (text direction, reader labels) is separate. */
-var UI_KEY = 'annotated-edition.ui-lang', UIL = 'he';
-try { UIL = localStorage.getItem(UI_KEY) === 'en' ? 'en' : 'he'; } catch(e){}
+var UI_KEY = 'annotated-edition.ui-lang', UIL = 'he', UIL_SAVED = null;
+try { UIL_SAVED = localStorage.getItem(UI_KEY); UIL = UIL_SAVED === 'en' ? 'en' : 'he'; } catch(e){}
 var URL_LANG = (/[?&]lang=(en|he)(&|$)/.exec(location.search) || [])[1];
-if (URL_LANG){ UIL = URL_LANG; try { localStorage.setItem(UI_KEY, UIL); } catch(e){} }
+if (URL_LANG){ UIL = URL_LANG; if (UIL_SAVED === null) try { localStorage.setItem(UI_KEY, UIL); } catch(e){} }
 var HE = {
 "Work details": "פרטי היצירה",
 "Preface": "הקדמה",
@@ -1996,8 +1997,9 @@ function metaSummary(){
    ['mPreface', 'Preface', short(W.preface), 'none']].forEach(function(f){
     var s = document.createElement('span'), k = document.createElement('span'), v = document.createElement('span');
     s.className = 'mff' + (f[2] ? '' : f[3] === 'none' ? ' mfnone' : ' mfmiss'); s.dataset.f = f[0];
+    s.tabIndex = 0; s.setAttribute('role', 'button');
     k.className = 'mfk'; k.textContent = T(f[1]) + ':';
-    v.className = 'mfv'; v.textContent = f[2] || T(f[3]);
+    v.className = 'mfv'; v.textContent = f[2] || T(f[3]); if (f[2] && (f[0] === 'mTitle' || f[0] === 'mAuthor')) v.title = f[2];
     if (f[2] && (f[0] === 'mTitle' || f[0] === 'mAuthor' || f[0] === 'mPreface')) v.dir = W.lang === 'he' ? 'rtl' : 'ltr';
     s.append(k, ' ', v); box.appendChild(s);
   });
@@ -2067,10 +2069,14 @@ $('composer').addEventListener('keydown', function(e){
 });
 [['mTitle','title'],['mAuthor','author'],['mPreface','preface']].forEach(function(p){ $(p[0]).addEventListener('input', function(){ W[p[1]] = $(p[0]).value; metaSummary(); changed(); }); });
 /* a field in the folded card opens the details at that field */
-$('metaSum').addEventListener('click', function(e){
+function openAtField(e){
   var f = e.target.closest('[data-f]'); if (!f) return;
   e.preventDefault(); $('metaFold').open = true; $(f.dataset.f).focus();
-});
+}
+$('metaSum').addEventListener('click', openAtField);
+/* Enter or Space on a focused field: the same (a summary would otherwise toggle on Space's keyup) */
+$('metaSum').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') openAtField(e); });
+$('metaSum').addEventListener('keyup', function(e){ if (e.key === ' ' && e.target.closest('[data-f]')) e.preventDefault(); });
 $('metaFold').addEventListener('toggle', function(){ if (this.open){ pfBox.grow(); } placeSide(); });
 [['mLang','lang'],['mForm','form'],['mOpen','openView']].forEach(function(p){ $(p[0]).addEventListener('change', function(){ pushUndo(); W[p[1]] = $(p[0]).value; loadIntoUI(); changed(); }); });
 $('bUndo').addEventListener('click', doUndo);
@@ -2775,6 +2781,8 @@ function relabel(){
 $('bUiLang').addEventListener('click', function(){
   UIL = UIL === 'he' ? 'en' : 'he';
   try { localStorage.setItem(UI_KEY, UIL); } catch(e){}
+  /* the switch wins over a ?lang= in the address, so a reload keeps it */
+  if (URL_LANG) try { history.replaceState(null, '', location.href.replace(/([?&])lang=(en|he)(&|$)/, function(m, a, l, b){ return b ? a : ''; })); } catch(e){}
   relabel();
   var sl = sampleLang(W); if (sl && sl !== UIL) openSample(UIL);
 });
