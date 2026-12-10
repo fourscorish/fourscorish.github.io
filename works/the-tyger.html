@@ -37,6 +37,9 @@ body{margin:0;font-family:var(--serif);}
 .ae-pfmore:hover{border-color:var(--accent);color:var(--accent);}
 .ae-pfmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .ae-pfmore[hidden]{display:none;}
+/* an arrow the way the text will move; drawn, so a screen reader says only the words */
+.ae-pfmore::after{content:" ▾";content:" ▾" / "";}
+.ae-pfmore[aria-expanded=true]::after{content:" ▴";content:" ▴" / "";}
 /* text size for the reader: a small and a large letter */
 .ae-size{display:inline-flex;align-items:center;border:1px solid var(--mark);border-radius:999px;padding:2px;}
 .ae-size button{-webkit-tap-highlight-color:transparent;box-sizing:border-box;min-width:1.9rem;height:1.6rem;padding:0 .45rem;border:0;border-radius:999px;background:none;color:var(--muted);font-family:var(--serif);line-height:1;cursor:pointer;}
@@ -147,12 +150,12 @@ var LBL = {
     preface:'הקדמה',guide:'איך קוראים',gTermH:'מילה עם קו מנוקד: ריחוף מציג את ההגדרה, לחיצה משאירה אותה פתוחה.',gTermT:'מילה עם קו מנוקד: הקשה מציגה את ההגדרה.',
     gPassH:'עיגול קטן בשוליים: לחיצה פותחת פירוש לקטע ומסמנת אותו בטקסט.',gPassT:'עיגול קטן בשוליים: הקשה פותחת פירוש לקטע, אחרי ה{b}. «{back}» מחזיר למקום.',
     gView:'«{clean}» מסתיר את כל הסימונים.',gEsc:'Esc או × סוגרים.',
-    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'קיצור ההקדמה'},
+    size:'גודל הטקסט',smaller:'הקטנת הטקסט',bigger:'הגדלת הטקסט',letter:'א',pfMore:'להקדמה המלאה',pfLess:'סגירת ההקדמה'},
   en:{clean:'Text only',annotated:'With notes',view:'View',close:'Close',back:'Back to text',interp:'Note on',def:'Definition',open:'Note on ',stanza:'stanza',para:'paragraph',q1:'“',q2:'”',marks:'abcdefghijklmnopqrstuvwxyz',
     preface:'Preface',guide:'How to read',gTermH:'Dotted underline: hover to see the definition; click to keep it open.',gTermT:'Dotted underline: tap to see the definition.',
     gPassH:'Small circle in the margin: click to open a note on the passage and mark it in the text.',gPassT:'Small circle in the margin: tap to open a note on the passage, after the {b}. “{back}” returns to your place.',
     gView:'“{clean}” hides all marks.',gEsc:'Esc or × closes.',
-    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Shorten the preface'}
+    size:'Text size',smaller:'Smaller text',bigger:'Larger text',letter:'A',pfMore:'Read the whole preface',pfLess:'Collapse the preface'}
 };
 AE.labels = LBL;
 function el(tag, attrs, kids){
