@@ -67,14 +67,19 @@ href="https://fourscorish.github.io/docs/">https://fourscorish.github.io/docs/</
 (the Hebrew home page, <a
 href="https://fourscorish.github.io/docs/he/">https://fourscorish.github.io/docs/he/</a>,
 from the Hebrew interface)</p>
-<p>The first launch in a browser shows a sample poem in the interface
-language: in Hebrew, a short poem written with its notes by Claude (AI);
-in English, William Blake's "The Tyger" (1794, public domain) with notes
-by Claude. Switching the interface language while a sample is open opens
-the other sample; the works menu also lists a sample that is not yet in
-this browser ("+ Sample poem in English (Blake)"). Samples are only
-added, never put in place of a work. Later launches reopen the last work
-you had open.</p>
+<p>The first launch in a browser opens an empty work with a welcome card
+at the top: <strong>Look at a sample poem</strong> or <strong>Start
+writing</strong>. The card goes away as soon as you type. The sample is
+in the interface language: in Hebrew, a short poem written with its
+notes by Claude (AI); in English, William Blake's "The Tyger" (1794,
+public domain) with notes by Claude. While a sample is open, a notice
+above it says it is a sample, with buttons to start a work of your own
+or see it as a reader, and the works menu shows it as "Sample: …".
+Switching the interface language while a sample is open opens the other
+sample; the works menu also lists a sample that is not yet in this
+browser ("+ Sample poem in English (Blake)"). Samples are only added,
+never put in place of a work. Later launches reopen the last work you
+had open.</p>
 <h2 id="where-your-work-is-kept">Where your work is kept</h2>
 <div class="tbl"><table>
 <thead>
@@ -125,8 +130,7 @@ file.</p>
 <code>.edition.json</code> file is not touched. If the work has unsaved
 changes, the confirmation says they will be lost.</li>
 <li><strong>Delete all…</strong> removes every work from this browser;
-the editor starts again with only the sample in the interface
-language.</li>
+the editor starts again empty, with the welcome card.</li>
 <li><strong>Duplicate copies.</strong> Older versions sometimes opened a
 file as an extra copy, "… (from file)". When the editor finds works with
 the same title, it lists them (last change, notes, characters, saved or
@@ -157,8 +161,8 @@ works, and nobody else ever sees yours.</li>
 <p><code>annotated-edition-editor.html</code> contains no works, only
 the code and the built-in sample. Your works live in your browser, never
 in the file. So you can send it to people or put it on a website as is:
-everyone who opens it starts with just the sample, and their works stay
-in their own browser.</p>
+everyone who opens it starts with an empty work and the welcome card,
+and their works stay in their own browser.</p>
 <h2 id="the-editor-inside-another-sites-page-eg-wix-embed-html">The
 editor inside another site's page (e.g. Wix "Embed HTML")</h2>
 <p>Browsers don't let a page embedded from another site use Chrome's
