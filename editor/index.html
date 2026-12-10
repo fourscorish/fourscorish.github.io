@@ -229,6 +229,14 @@ html.editor body{font-family:var(--ui);font-size:14px;margin:0;}
 #composer .lnhint{margin-top:6px;}
 /* the work's details: a card like the text box. Folded (once filled), it lists every field by name with its
    value, so it is plain there is a set of details behind it; clicking a field opens the card at that field. */
+.notice{margin:0 0 12px;padding:12px 16px;border:2px solid var(--e-acc);border-radius:10px;background:var(--e-sel);color:var(--e-ink);line-height:1.5;}
+.notice[hidden]{display:none;}
+.notice b{display:block;font-size:1.15em;margin-bottom:2px;}
+.notice p{margin:0;}
+.notice .nrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.notice button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid var(--e-acc);background:var(--e-panel);color:var(--e-acc);cursor:pointer;}
+.notice button.npri{background:var(--e-acc);color:#fff;}
+.notice button:focus-visible{outline:2px solid var(--e-acc);outline-offset:2px;}
 .metafold{margin-bottom:10px;background:var(--e-panel);border:1px solid var(--e-line);border-radius:8px;}
 .metafold:not([open]):hover,.metafold>summary:focus-visible{border-color:var(--e-acc);}
 .metafold>summary{cursor:pointer;font-size:13px;padding:8px 12px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;list-style:none;border-radius:8px;outline:none;}
@@ -386,6 +394,10 @@ dialog ul{padding-inline-start:18px;max-height:240px;overflow:auto;}
 
 <section id="pEdit">
   <div class="main">
+    <div class="notice" id="welcome" hidden><b>Welcome</b><p>Here you prepare an edition of a poem or text, with definitions and interpretations. Fill in a title and paste the text below, or first look at a ready-made sample.</p>
+      <div class="nrow"><button class="npri" id="wSample" type="button">Look at a sample poem</button><button id="wStart" type="button">Start writing</button></div></div>
+    <div class="notice" id="sampleBar" hidden><b>This is a sample poem, not your work</b><p>The poem and its notes are here only to show what the editor does. Change anything you like.</p>
+      <div class="nrow"><button class="npri" id="sbNew" type="button">Start a work of my own</button><button id="sbRead" type="button">See it as a reader</button></div></div>
     <details class="metafold" id="metaFold" open><summary><span class="mfl">Work details</span><span id="metaSum"></span><span class="mftog mf-o">Hide details</span><span class="mftog mf-c">Edit details</span></summary>
     <div class="meta">
       <label>Title<input id="mTitle"></label>
@@ -1263,7 +1275,17 @@ var HE = {
 "{n} of them have changes never saved to a file and will be lost for good.": "ב-{n} מהן יש שינויים שלא נשמרו לקובץ, והם יאבדו לצמיתות.",
 "{n} of them have changes never saved to a file and will be lost for good.#1": "באחת מהן יש שינויים שלא נשמרו לקובץ, והם יאבדו לצמיתות.",
 "All of them have been saved to files; the files are not touched.": "כולן נשמרו לקבצים; הקבצים לא נפגעים.",
-"The editor then starts again with only the sample.": "אחר כך העורך מתחיל מחדש עם הדוגמה בלבד.",
+"The editor then starts again empty.": "אחר כך העורך מתחיל מחדש, ריק.",
+"Welcome": "ברוכים הבאים",
+"Here you prepare an edition of a poem or text, with definitions and interpretations. Fill in a title and paste the text below, or first look at a ready-made sample.": "כאן מכינים מהדורה של שיר או טקסט עם הגדרות ופירושים. מלאו כותרת והדביקו את הטקסט למטה, או הציצו קודם בדוגמה מוכנה.",
+"Look at a sample poem": "הצצה בשיר לדוגמה",
+"Start writing": "להתחיל לכתוב",
+"This is a sample poem, not your work": "זהו שיר לדוגמה, לא יצירה שלכם",
+"The poem and its notes are here only to show what the editor does. Change anything you like.": "השיר והפירושים כאן רק כדי להראות מה הכלי עושה. אפשר לשנות בו הכול בלי חשש.",
+"Start a work of my own": "התחלת יצירה משלי",
+"See it as a reader": "איך זה נראה לקורא",
+"Sample: {t}": "דוגמה: {t}",
+"A few words before the text: where it comes from, who performed it, links to sources.": "כמה מילים לפני הטקסט: מאיפה הוא בא, מי ביצע אותו, קישורים למקורות.",
 "Delete all for good": "מחיקת הכול לצמיתות",
 "Newest · ": "החדש ביותר · ",
 "last changed {w}": "שונה לאחרונה {w}",
@@ -1678,7 +1700,7 @@ function doRedo(){
 /* ---------- change plumbing ---------- */
 function changed(){
   W.modified = now(); W.dirtyFile = true; W.dirtyExport = true;
-  renderMirror(); renderList(); renderWorkSel(); schedule(); renderStatus();
+  renderMirror(); renderList(); renderWorkSel(); schedule(); renderStatus(); notices();
   if (!$('pRead').hidden) refreshRead(); if (!$('pPrint').hidden) refreshPrint();
 }
 function renderStatus(){
@@ -1696,7 +1718,7 @@ function renderStatus(){
 function renderWorkSel(){
   var sel = $('workSel'); sel.textContent = '';
   Object.keys(lib.works).map(function(k){ return lib.works[k]; }).sort(function(a, b){ return a.modified < b.modified ? 1 : -1; }).forEach(function(w){
-    var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile ? '● ' : '') + (w.title || T('Untitled')); if (w.id === W.id) o.selected = true; sel.appendChild(o);
+    var o = document.createElement('option'); o.value = w.id; o.textContent = (w.dirtyFile && !isWelcome(w) ? '● ' : '') + (sampleLang(w) ? T('Sample: {t}', {t:w.title || T('Untitled')}) : (w.title || T('Untitled'))); if (w.id === W.id) o.selected = true; sel.appendChild(o);
   });
   [['en', 'Sample poem in English (Blake)'], ['he', 'Sample poem in Hebrew']].forEach(function(x){
     if (findSample(x[0])) return;
@@ -2261,11 +2283,12 @@ function loadIntoUI(){
   $('mTitle').value = W.title; $('mAuthor').value = W.author; $('mLang').value = W.lang; $('mForm').value = W.form; $('mOpen').value = W.openView; $('mPreface').value = W.preface;
   var dir = W.lang === 'he' ? 'rtl' : 'ltr';
   [src, mirror, $('mTitle'), $('mAuthor'), $('mPreface')].forEach(function(x){ x.dir = dir; });
-  src.value = W.source; prevText = W.source; metaSummary(); autoGrow(); pfBox.reset(); renderMirror(); renderList(); renderWorkSel(); renderStatus(); onSel();
+  src.value = W.source; prevText = W.source; metaSummary(); autoGrow(); pfBox.reset(); renderMirror(); renderList(); renderWorkSel(); renderStatus(); onSel(); notices();
 }
 function switchTo(id){
   if (comp) closeComposer(true);
   var next = lib.works[id];
+  if (W && W.id !== id) dropWelcome();
   persist(); W = next; lib.works[id] = next; lib.current = id; hideToast(); clearHistory(); activeId = null; hereIds = []; $('herePanel').hidden = true; $('backNotes').hidden = true;
   editY = 0; loadIntoUI(); persist(); showTab('pEdit');
 }
@@ -2512,7 +2535,15 @@ $('pSeg').addEventListener('click', function(e){ var b = e.target.closest('butto
   $('pSeg').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); printMode = b.dataset.m; refreshPrint(); });
 $('bPrint').addEventListener('click', function(){ var f = $('fPrint'); f.contentWindow.focus(); f.contentWindow.print(); });
 $('workSel').addEventListener('change', function(){ var v = $('workSel').value; if (v.indexOf('+sample:') === 0) openSample(v.slice(8)); else switchTo(v); });
-$('bNew').addEventListener('click', function(){ var w = blankWork(); lib.works[w.id] = w; switchTo(w.id); $('mTitle').focus(); });
+function newWork(){
+  if (isWelcome(W)){ W.welcome = false; notices(); renderWorkSel(); schedule(); $('metaFold').open = true; $('mTitle').focus(); return; }
+  var w = blankWork(); lib.works[w.id] = w; switchTo(w.id); $('mTitle').focus();
+}
+$('bNew').addEventListener('click', newWork);
+$('sbNew').addEventListener('click', newWork);
+$('wStart').addEventListener('click', newWork);
+$('sbRead').addEventListener('click', function(){ $('tRead').click(); });
+$('wSample').addEventListener('click', function(){ openSample(UIL); });
 $('bSave').addEventListener('click', function(){
   var h = handles[W.id], text = workText();
   if (h && h.createWritable){
@@ -2751,7 +2782,7 @@ function removeWorks(ids){
   if (s){ try { localStorage.setItem(LIB_KEY, JSON.stringify(s)); } catch(e){} Object.keys(lib.works).forEach(function(k){ if (!s.works[k]) delete lib.works[k]; }); }
   if (!lib.works[W.id]){
     var rest = workList();
-    if (!rest.length){ var sw = sampleWork(UIL); lib.works[sw.id] = sw; rest = [sw]; }
+    if (!rest.length){ var sw = welcomeWork(); lib.works[sw.id] = sw; rest = [sw]; }
     W = null; switchTo(rest[0].id);
   } else { renderWorkSel(); persist(); }
 }
@@ -2788,7 +2819,7 @@ function manageWorks(){
     {label:T('Delete all…'), fn:function(){
       confirmDelete(T('Delete all {n} works from this browser?', {n:works.length}),
         [unsaved ? T('{n} of them have changes never saved to a file and will be lost for good.', {n:unsaved}) : T('All of them have been saved to files; the files are not touched.'),
-         T('The editor then starts again with only the sample.')],
+         T('The editor then starts again empty.')],
         T('Delete all for good'), function(){ removeWorks(Object.keys(lib.works)); });
     }},
     {label:T('Close'), pri:true}
@@ -2909,7 +2940,7 @@ window.addEventListener('storage', function(e){
   var s = readStored() || {works:{}, current:null}, mine = s.works[W.id];
   if (!mine){
     lib = s; var gone = W.title || T('Untitled'), rest = workList();
-    if (!rest.length){ var sw = sampleWork(UIL); lib.works[sw.id] = sw; rest = [sw]; }
+    if (!rest.length){ var sw = welcomeWork(); lib.works[sw.id] = sw; rest = [sw]; }
     W = null; switchTo(rest[0].id);
     if (!$('dlg').open) dialog(T('Work deleted in another tab'), [T('“{t}” was deleted in another tab or window, so this tab moved to another work.', {t:gone})], [{label:T('OK'), pri:true}]);
     return;
@@ -2955,6 +2986,22 @@ function openSample(l){
   var w = findSample(l);
   if (!w){ var keep = W; w = sampleWork(l); W = keep; lib.works[w.id] = w; }
   switchTo(w.id);
+}
+/* A fresh browser (or one whose works were all deleted) starts with an empty work in the interface
+   language and a welcome card that offers the sample. The empty work is dropped as soon as another
+   work is opened while it is still untouched. An open sample says plainly that it is a sample. */
+function welcomeWork(){ var w = blankWork(); w.lang = UIL; w.welcome = true; return w; }
+function isWelcome(w){ return !!w && !!w.welcome && !w.title && !w.author && !w.preface && !w.source && !w.notes.length && !(w.trash || []).length; }
+function dropWelcome(){
+  if (!isWelcome(W)) return;
+  delete lib.works[W.id]; delete handles[W.id];
+  var s = readStored();
+  if (s && s.works[W.id]){ delete s.works[W.id]; try { localStorage.setItem(LIB_KEY, JSON.stringify(s)); } catch(e){} }
+}
+function notices(){
+  if (!W) return;
+  $('welcome').hidden = !isWelcome(W);
+  $('sampleBar').hidden = !sampleLang(W);
 }
 function sampleNotes(w){
   var S = w.source;
@@ -3063,6 +3110,7 @@ $('bUiLang').addEventListener('click', function(){
   if (URL_LANG) try { history.replaceState(null, '', location.href.replace(/([?&])lang=(en|he)(&|$)/, function(m, a, l, b){ return b ? a : ''; })); } catch(e){}
   relabel();
   var sl = sampleLang(W); if (sl && sl !== UIL) openSample(UIL);
+  else if (isWelcome(W) && W.lang !== UIL){ W.lang = UIL; loadIntoUI(); persist(); }
 });
 
 /* ---------- boot ---------- */
@@ -3070,7 +3118,7 @@ relabel();
 loadLib();
 if (!lib.current || !lib.works[lib.current]){
   var first = Object.keys(lib.works)[0];
-  if (first) lib.current = first; else { var sw = sampleWork(UIL); lib.works[sw.id] = sw; lib.current = sw.id; }
+  if (first) lib.current = first; else { var sw = welcomeWork(); lib.works[sw.id] = sw; lib.current = sw.id; }
 }
 W = lib.works[lib.current];
 loadIntoUI(); persist(); placeSide(); pubShow();
