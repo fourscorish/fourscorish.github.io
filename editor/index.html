@@ -724,7 +724,7 @@ function renderReader(d, P){
   var popX = el('button', {type:'button', class:'ae-x', 'aria-label':L.close, text:'×'});
   var popBody = el('div');
   pop.appendChild(popX); pop.appendChild(popBody); wrap.appendChild(pop);
-  var popKey = '', pinned = false, anchor = null, showT = 0, hideT = 0, clean = false;
+  var popKey = '', pinned = false, anchor = null, showT = 0, hideT = 0, clean = false, refocusing = false;
   function fill(list){
     popBody.textContent = '';
     list.forEach(function(id){
@@ -763,7 +763,8 @@ function renderReader(d, P){
     if (anchor){ anchor.classList.remove('t-on');
       if (refocus){ var f = anchor.hasAttribute('data-ts') ? anchor : null;
         if (!f){ var tid = ids(anchor, 'data-t')[0]; f = src.querySelector('.t[data-ts~="' + tid + '"]'); }
-        if (f) f.focus({preventScroll:true}); } }
+        /* the word's own focus would open it again: on a phone the × then seemed to close only itself */
+        if (f){ refocusing = true; f.focus({preventScroll:true}); refocusing = false; } } }
     anchor = null;
   }
   popX.addEventListener('click', function(){ hidePop(true); });
@@ -790,7 +791,7 @@ function renderReader(d, P){
     showPop(sp, list, true);
   });
   src.addEventListener('focusin', function(e){
-    var sp = e.target; if (clean || pinned || !sp.matches || !sp.matches('.t[data-ts]')) return;
+    var sp = e.target; if (clean || pinned || refocusing || !sp.matches || !sp.matches('.t[data-ts]')) return;
     showPop(sp, ids(sp, 'data-ts'), false);
   });
   src.addEventListener('focusout', function(e){
